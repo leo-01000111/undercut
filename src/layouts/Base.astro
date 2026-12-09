@@ -48,7 +48,7 @@ const desc = description ?? c.intro;
         {latest && <a href={href(lang, `/${latest}/`)} aria-current={nav === "season" ? "page" : undefined}>{c.navSeason(latest)}</a>}
         <a href={href(lang, "/market/")} aria-current={nav === "market" ? "page" : undefined}>{c.navMarket}</a>
         <a href={href(lang, "/how/")} aria-current={nav === "how" ? "page" : undefined}>{c.navHow}</a>
-        <a class="nav-bet" href="https://bet.leongorecki.eu/">{c.navBet}</a>
+        <a class="nav-bet" href={lang === "fr" ? "https://bet.leongorecki.eu/fr/" : "https://bet.leongorecki.eu/"}>{c.navBet}</a>
         <a href={href(other, path)} hreflang={other} lang={other}>{c.otherLang}</a>
       </nav>
     </div>

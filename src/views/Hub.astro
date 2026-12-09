@@ -22,7 +22,7 @@ const lead = nextDrivers[0];
 const last = live.last;
 const lastDoc = last ? raceDoc(year, last.round) : null;
 const byDriver: Record<string, any> = Object.fromEntries((lastDoc?.drivers ?? []).map((d: any) => [d.driver, d]));
-const betUrl = "https://bet.leongorecki.eu/";
+const betUrl = lang === "fr" ? "https://bet.leongorecki.eu/fr/" : "https://bet.leongorecki.eu/";
 // Podium drivers per race, one decimal at most (2.0 shows as 2).
 const podAvg = num(lang, Math.round((sm.podium_overlap_avg ?? 0) * 10) / 10, Number.isInteger(Math.round((sm.podium_overlap_avg ?? 0) * 10) / 10) ? 0 : 1);
 ---
