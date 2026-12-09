@@ -95,7 +95,7 @@ const podAvg = num(lang, Math.round((sm.podium_overlap_avg ?? 0) * 10) / 10, Num
 
   {season && sm.races > 0 && (
     <section class="section" aria-labelledby="season-h">
-      <div class="aside">
+      <div class="aside fit">
         <h2 id="season-h">{c.seasonSoFar(year)}</h2>
         <div class="actions"><a class="btn" href={href(lang, `/${year}/`)}>{c.seeSeason}</a></div>
         <div class="stats">

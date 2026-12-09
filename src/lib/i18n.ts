@@ -135,7 +135,7 @@ const fr: typeof en = {
     `Le modèle a trouvé ${w} vainqueurs sur ${n} ; prendre le poleman à chaque fois en aurait trouvé ${gw}. ` +
     `En moyenne, ${pod} des 3 pilotes de chaque podium étaient sur le podium prédit, contre ${gpod} pour les trois premiers de la grille.`,
   allSeasons: "Toutes les saisons",
-  seeSeason: "Voir les pronostics de la saison",
+  seeSeason: "Pronostics de la saison",
   statWinners: "vainqueurs trouvés",
   statPodium: "pilotes du podium prédits",
   statSweeps: (n) => (n === 1 ? "podium exact" : "podiums exacts"),

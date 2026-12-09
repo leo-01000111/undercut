@@ -149,7 +149,14 @@ td.fin.out .code { color: var(--muted); font-weight: 400; }
 td.fin .dnf { margin-left: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
 
 /* Big fraction stats */
-.stats { display: grid; gap: 34px; margin-top: 34px; justify-items: center; text-align: center; }
+.stats { display: flex; flex-direction: column; align-items: center; gap: 34px; margin-top: 34px; text-align: center; }
+/* Aside as wide as its heading: the button and stats centre on it without widening it. */
+.section > .aside.fit { width: fit-content; align-items: center; text-align: center; }
+.aside.fit .actions, .aside.fit .stats { contain: inline-size; width: 100%; }
+.aside.fit .actions { justify-content: center; }
+.aside.fit .btn { justify-content: center; white-space: nowrap; }
+.stat { display: flex; flex-direction: column; align-items: center; }
+.stat .lbl { white-space: nowrap; }
 .stat p { margin: 0; }
 .stat .frac {
   display: inline-grid; grid-template-columns: auto 44px auto; grid-template-rows: 52px 40px;
