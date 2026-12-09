@@ -24,7 +24,7 @@ const T = {
       ["Simulation", "10,000 simulated races. In each, some cars retire according to their chance of finishing and the rest finish in a Plackett-Luce order drawn from the ranking scores. That gives a probability for every driver and every position."],
       ["Publishing", "GitHub Actions predicts each race after qualifying, updates the prediction if grid penalties change the starting grid, records the result, retrains, and rebuilds this site."],
     ],
-    archTitle: "The model, technically",
+    archTitle: "The model",
     tech: [
       ["The problem", [
         "Each race is a ranking problem. One row is one driver in one race, with 35 features computed only from what was known before that race. Practice pace exists only from 2023, when OpenF1 started publishing practice laps. Earlier rows leave those two columns empty and XGBoost learns which way to send missing values, rather than us inventing a number for them.",
@@ -81,7 +81,7 @@ const T = {
       ["Simulation", "10 000 courses simulées. Dans chacune, certaines voitures abandonnent selon leur probabilité de finir et les autres arrivent dans un ordre de Plackett-Luce tiré des scores de classement. Cela donne une probabilité pour chaque pilote et chaque position."],
       ["Publication", "GitHub Actions prédit chaque course après les qualifications, met à jour le pronostic si des pénalités modifient la grille de départ, enregistre le résultat, réentraîne le modèle et reconstruit ce site."],
     ],
-    archTitle: "Le modèle, techniquement",
+    archTitle: "Le modèle",
     tech: [
       ["Le problème", [
         "Chaque course est un problème de classement. Une ligne correspond à un pilote dans une course, avec 35 caractéristiques calculées uniquement à partir de ce qu'on savait avant cette course. Le rythme aux essais n'existe que depuis 2023, quand OpenF1 a commencé à publier les tours d'essais. Les lignes plus anciennes laissent ces deux colonnes vides et XGBoost apprend de quel côté envoyer les valeurs manquantes, plutôt que de leur inventer un chiffre.",
