@@ -24,14 +24,41 @@ const T = {
       ["Simulation", "10,000 simulated races. In each, some cars retire according to their chance of finishing and the rest finish in a Plackett-Luce order drawn from the ranking scores. That gives a probability for every driver and every position."],
       ["Publishing", "GitHub Actions predicts each race after qualifying, updates the prediction if grid penalties change the starting grid, records the result, retrains, and rebuilds this site."],
     ],
-    archTitle: "The model in detail",
-    arch: [
-      ["Two-stage model", "Five XGBoost rankers (NDCG objective, settings tuned on 2018 to 2022) trained on finishers only, plus a logistic model of each car's chance of finishing. Over 191 races predicted season by season (2018 to 2026) it beats the starting grid on log loss."],
-      ["Sample weights", "Recency weights from 0.65 for the oldest season to 1.35 for the newest."],
-      ["Probabilities", "Simulated races with retirements and a Plackett-Luce order (Gumbel-max, 10,000 draws), with the temperature fitted on a season the model did not train on. Each driver's row and each position's column sum to 1."],
-      ["Title odds", "20,000 simulated seasons. Each car's and each driver's pace comes from a Kalman filter run over every qualifying session and race so far, drawn with its uncertainty and left to drift race by race. At 32 past checkpoints (2018 to 2025) it gave the eventual champion more probability than a points-only baseline."],
-      ["Tried and archived", "A finishing-position regressor, a single ranker, and a stack of three XGBoost classifiers plus a PyTorch network."],
-    ],
+    archTitle: "The model, technically",
+    tech: [
+      ["The problem", [
+        "Each race is a ranking problem. One row is one driver in one race, with 35 features computed only from what was known before that race. Practice pace exists only from 2023, when OpenF1 started publishing practice laps. Earlier rows leave those two columns empty and XGBoost learns which way to send missing values, rather than us inventing a number for them.",
+      ]],
+      ["Stage one: pace", [
+        "An XGBoost ranker with the rank:ndcg objective, one query group per race and top-k pair sampling. The relevance label is n_starters + 1 − finishing position, so the winner carries the highest label.",
+        "It is trained on classified finishers only. A car that broke down while leading tells you nothing about its pace, and the older single-model versions kept learning exactly the wrong lesson from those races: fast car, fragile engine, must be slow.",
+        "Depth 3, 300 trees, learning rate 0.03, 80% row and column subsampling, minimum child weight 3. The settings were picked on 2018 to 2022 and confirmed on 2023 to 2026. Five rankers that differ only in their random seed are averaged, which removes most of the run-to-run wobble at the front. Seasons are weighted by recency, from 0.65 for 2014 up to 1.35 for the latest.",
+      ]],
+      ["Stage two: finishing", [
+        "A logistic regression on eight standardised features gives q, each car's chance of being classified: team reliability, the driver's retirement rate, street circuit, the circuit's safety-car rate, relative grid position, wet race, total rainfall and experience. Retirements are mostly luck, and a small linear model that stays calibrated does better here than anything clever.",
+      ]],
+      ["Putting them together", [
+        "In a simulated race each car finishes with probability q, independently. The finishers are ordered by Plackett-Luce with strengths w = exp(s / T), where s is the averaged ranker score: first place goes to a car with probability w / Σw, the next is drawn the same way from the cars left, and so on. Retired cars fill the places behind.",
+        "That mixture has no closed form, so it is sampled: 10,000 races, each with one Bernoulli draw per car for finishing and a Gumbel-max draw for the order (add Gumbel noise to log w and sort). Counting gives the full driver-by-position matrix, whose rows and columns each sum to 1. Win, podium, top 6 and top 10 are sums over it.",
+      ]],
+      ["Temperature", [
+        "T sets how sure of itself the model is. It is fitted by maximum likelihood of the actual top three on a season the rankers never trained on, and lands around 0.7. Fitted on the training seasons it would come out far too confident, because the rankers separate races they have already seen much too cleanly.",
+      ]],
+      ["Choosing a model", [
+        "Every change goes through a walk-forward backtest: for each season from 2018, train on all the seasons before it and predict that one, 191 races in all. The score is top-3 log loss, minus the log of the probability given to the exact top three in order. It is computed exactly from the Plackett-Luce formula, averaged over sampled sets of the other finishers.",
+        "The two-stage model scores 4.64, a single ranker trained on every car 4.86, and the starting grid with its own fitted temperature 5.30. Lower is better. The gain over the single ranker has a 95% interval of 0.11 to 0.35.",
+        "Several extra layers went through the same test: a Benter correction for lower places, a blend with driver ratings, a safety-car mixture. None of them beat plain Plackett-Luce, so they are parked, switched off in the code.",
+      ]],
+      ["Retraining", [
+        "After each race weekend the model is retrained on every season but the current one. The new version replaces the running one only if, on the current season's races, it is at most 0.05 worse on top-3 log loss and no worse than the grid, with at least five races to judge on. On the 23 races of 2026: 4.58 against 5.67 for the grid.",
+      ]],
+      ["Title odds", [
+        "20,000 simulated seasons. Each car's and each driver's pace comes from a Kalman filter run over every qualifying session and race so far, drawn with its uncertainty and left to drift race by race. At 32 past checkpoints (2018 to 2025) it gave the eventual champion more probability than a points-only baseline.",
+      ]],
+      ["Tried and archived", [
+        "A finishing-position regressor, a single ranker, and a stack of three XGBoost classifiers plus a PyTorch network.",
+      ]],
+    ] as [string, string[]][],
     dataTitle: "Data sources",
     data: [
       ["FastF1", "Race, qualifying, practice, pit-stop and sprint data from the 2014 season on."],
@@ -54,13 +81,40 @@ const T = {
       ["Simulation", "10 000 courses simulées. Dans chacune, certaines voitures abandonnent selon leur probabilité de finir et les autres arrivent dans un ordre de Plackett-Luce tiré des scores de classement. Cela donne une probabilité pour chaque pilote et chaque position."],
       ["Publication", "GitHub Actions prédit chaque course après les qualifications, met à jour le pronostic si des pénalités modifient la grille de départ, enregistre le résultat, réentraîne le modèle et reconstruit ce site."],
     ],
-    archTitle: "Le modèle en détail",
-    arch: [
-      ["Modèle en deux étapes", "Cinq classeurs XGBoost (objectif NDCG, réglages choisis sur 2018 à 2022) entraînés sur les voitures à l'arrivée, plus un modèle logistique de la probabilité de finir. Sur 191 courses prédites saison par saison (2018 à 2026), il bat la grille de départ en perte logarithmique."],
-      ["Pondération", "Poids de récence, de 0,65 pour la saison la plus ancienne à 1,35 pour la plus récente."],
-      ["Probabilités", "Courses simulées avec abandons et ordre de Plackett-Luce (Gumbel-max, 10 000 tirages), avec une température ajustée sur une saison absente de l'entraînement. Chaque ligne pilote et chaque colonne position somment à 1."],
-      ["Probabilités du titre", "20 000 saisons simulées. Le rythme de chaque voiture et de chaque pilote vient d'un filtre de Kalman appliqué à toutes les qualifications et courses disputées jusqu'ici, tiré avec son incertitude et libre de dériver d'une course à l'autre. Sur 32 points de contrôle passés (2018 à 2025), il a donné plus de probabilité au futur champion qu'une référence fondée sur les seuls points."],
-      ["Essayés puis archivés", "Un régresseur sur la position finale, un classement seul, et un empilement de trois classifieurs XGBoost et d'un réseau PyTorch."],
+    archTitle: "Le modèle, techniquement",
+    tech: [
+      ["Le problème", [
+        "Chaque course est un problème de classement. Une ligne correspond à un pilote dans une course, avec 35 caractéristiques calculées uniquement à partir de ce qu'on savait avant cette course. Le rythme aux essais n'existe que depuis 2023, quand OpenF1 a commencé à publier les tours d'essais. Les lignes plus anciennes laissent ces deux colonnes vides et XGBoost apprend de quel côté envoyer les valeurs manquantes, plutôt que de leur inventer un chiffre.",
+      ]],
+      ["Étape un : le rythme", [
+        "Un classeur XGBoost avec l'objectif rank:ndcg, un groupe de requête par course et un échantillonnage de paires top-k. L'étiquette de pertinence vaut n_partants + 1 − position d'arrivée, donc le vainqueur porte l'étiquette la plus haute.",
+        "Il n'est entraîné que sur les voitures classées. Une voiture en panne alors qu'elle menait ne dit rien de son rythme, et les anciennes versions à un seul modèle tiraient de ces courses exactement la mauvaise leçon : voiture rapide, moteur fragile, donc lente.",
+        "Profondeur 3, 300 arbres, taux d'apprentissage 0,03, sous-échantillonnage de 80 % des lignes et des colonnes, poids minimal par feuille 3. Les réglages ont été choisis sur 2018 à 2022 et confirmés sur 2023 à 2026. Cinq classeurs qui ne diffèrent que par leur graine aléatoire sont moyennés, ce qui gomme l'essentiel des variations d'un entraînement à l'autre en tête de course. Les saisons sont pondérées par récence, de 0,65 pour 2014 à 1,35 pour la plus récente.",
+      ]],
+      ["Étape deux : finir la course", [
+        "Une régression logistique sur huit caractéristiques standardisées donne q, la probabilité que chaque voiture soit classée : fiabilité de l'écurie, taux d'abandon du pilote, circuit urbain, taux de voiture de sécurité du circuit, position relative sur la grille, course sous la pluie, cumul de pluie et expérience. Les abandons relèvent surtout de la chance, et un petit modèle linéaire bien calibré fait mieux ici que n'importe quoi de sophistiqué.",
+      ]],
+      ["Assembler les deux", [
+        "Dans une course simulée, chaque voiture finit avec la probabilité q, indépendamment des autres. Les voitures à l'arrivée sont ordonnées selon Plackett-Luce avec les forces w = exp(s / T), où s est le score moyen des classeurs : la première place revient à une voiture avec la probabilité w / Σw, la suivante est tirée de la même façon parmi les voitures restantes, et ainsi de suite. Les voitures qui abandonnent occupent les places derrière.",
+        "Ce mélange n'a pas de forme fermée, il est donc échantillonné : 10 000 courses, chacune avec un tirage de Bernoulli par voiture pour l'arrivée et un tirage Gumbel-max pour l'ordre (ajouter un bruit de Gumbel à log w puis trier). Le comptage donne la matrice complète pilote par position, dont chaque ligne et chaque colonne somme à 1. Victoire, podium, top 6 et top 10 en sont des sommes.",
+      ]],
+      ["Température", [
+        "T règle l'assurance du modèle. Elle est ajustée par maximum de vraisemblance du vrai top 3 sur une saison absente de l'entraînement des classeurs, et tourne autour de 0,7. Ajustée sur les saisons d'entraînement, elle rendrait le modèle bien trop sûr de lui, car les classeurs séparent beaucoup trop nettement les courses qu'ils ont déjà vues.",
+      ]],
+      ["Choisir un modèle", [
+        "Chaque changement passe par un backtest glissant : pour chaque saison depuis 2018, on entraîne sur toutes les saisons précédentes et on prédit celle-ci, 191 courses au total. Le score est la perte logarithmique du top 3, moins le log de la probabilité donnée au top 3 exact dans l'ordre. Elle est calculée exactement avec la formule de Plackett-Luce, moyennée sur des ensembles tirés des autres voitures à l'arrivée.",
+        "Le modèle en deux étapes obtient 4,64, un classeur unique entraîné sur toutes les voitures 4,86, et la grille de départ avec sa propre température 5,30. Plus bas est meilleur. Le gain sur le classeur unique a un intervalle à 95 % de 0,11 à 0,35.",
+        "Plusieurs couches supplémentaires ont passé le même test : une correction de Benter pour les places suivantes, un mélange avec des classements de pilotes, un mélange voiture de sécurité. Aucune n'a battu le Plackett-Luce simple, elles restent donc désactivées dans le code.",
+      ]],
+      ["Réentraînement", [
+        "Après chaque week-end de course, le modèle est réentraîné sur toutes les saisons sauf la saison en cours. La nouvelle version ne remplace l'actuelle que si, sur les courses de la saison en cours, elle est au plus 0,05 moins bonne en perte logarithmique du top 3 et pas moins bonne que la grille, avec au moins cinq courses pour juger. Sur les 23 courses de 2026 : 4,58 contre 5,67 pour la grille.",
+      ]],
+      ["Probabilités du titre", [
+        "20 000 saisons simulées. Le rythme de chaque voiture et de chaque pilote vient d'un filtre de Kalman appliqué à toutes les qualifications et courses disputées jusqu'ici, tiré avec son incertitude et libre de dériver d'une course à l'autre. Sur 32 points de contrôle passés (2018 à 2025), il a donné plus de probabilité au futur champion qu'une référence fondée sur les seuls points.",
+      ]],
+      ["Essayés puis archivés", [
+        "Un régresseur sur la position finale, un classement seul, et un empilement de trois classifieurs XGBoost et d'un réseau PyTorch.",
+      ]],
     ],
     dataTitle: "Sources de données",
     data: [
@@ -107,7 +161,14 @@ const T = {
 
   <section class="section" aria-labelledby="arch-h">
     <div class="aside"><h2 id="arch-h">{T.archTitle}</h2></div>
-    <div class="body"><dl class="facts">{T.arch.map(([k, v]) => <><dt><b>{k}</b></dt><dd>{v}</dd></>)}</dl></div>
+    <div class="body tech">
+      {T.tech.map(([k, ps]) => (
+        <div>
+          <h3>{k}</h3>
+          {ps.map((p) => <p>{p}</p>)}
+        </div>
+      ))}
+    </div>
   </section>
 
   <section class="section" aria-labelledby="data-h">

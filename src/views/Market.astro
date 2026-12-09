@@ -1,0 +1,257 @@
+---
+// Model against the betting market: replays the season against Kalshi prices.
+// Ported from the portfolio page (assets/f1-market.js); same strategies and scoring.
+import Base from "../layouts/Base.astro";
+import { copy, type Lang } from "../lib/i18n";
+import { live } from "../lib/data";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+const k = c.mk;
+const data = { market: live.market ?? [], next: live.next ?? {} };
+const seg = (key: string, label: string, opts: [string | number, string][], on: string | number, help?: string) => ({ key, label, opts, on, help });
+const groups = [
+  seg("market", k.market, [["win", k.win], ["podium", k.podium]], "win"),
+  seg("when", k.when, [[0, k.whenPred], [1, k.whenStart]], 0),
+  seg("top", k.top, [[1, k.top1], [3, k.top3], [6, k.top6]], 6, k.topHelp),
+];
+const sliders = [
+  { key: "margin", label: k.margin, help: k.marginHelp, max: 30, val: 5, unit: "%" },
+  { key: "edge", label: k.edge, help: k.edgeHelp, max: 20, val: 5, unit: " pts" },
+];
+---
+<Base lang={lang} path="/market/" title={k.title} description={k.intro} nav="market">
+  <div class="page-head">
+    <h1>{k.title}</h1>
+    <p class="lede">{k.intro}</p>
+    <div class="actions" data-mk-live-wrap hidden>
+      <button type="button" class="btn" data-mk-live aria-haspopup="dialog">{k.liveBtn}</button>
+      <p class="muted small" data-mk-live-meta></p>
+    </div>
+  </div>
+
+  <aside class="warn" aria-label={k.warnTitle}>
+    <p><strong>{k.warnTitle}.</strong> {k.warn}</p>
+    <p>{k.help}</p>
+    <ul>{k.helpLines.map(([name, v, url]) => <li><span>{name}</span> {url ? <a href={url} target="_blank" rel="noopener noreferrer">{v}</a> : v}</li>)}</ul>
+  </aside>
+
+  {data.market.length > 0 ? (
+    <section class="section mk" aria-labelledby="mk-h" data-mk>
+      <div class="aside">
+        <h2 id="mk-h">{k.settings}</h2>
+        {groups.map((g) => (
+          <div class="mk-ctl">
+            <span class="mk-lbl" id={`mk-${g.key}`}>{g.label}</span>
+            <div class="seg" role="group" aria-labelledby={`mk-${g.key}`}>
+              {g.opts.map(([v, l]) => <button type="button" data-mk-key={g.key} data-mk-val={v} aria-pressed={String(String(v) === String(g.on))}>{l}</button>)}
+            </div>
+            {g.help && <p class="mk-help">{g.help}</p>}
+          </div>
+        ))}
+        {sliders.map((s) => (
+          <div class="mk-ctl">
+            <label class="mk-lbl" for={`mk-${s.key}`}>{s.label} <output data-mk-out={s.key}>{s.val}{s.unit}</output></label>
+            <input type="range" id={`mk-${s.key}`} data-mk-range={s.key} data-unit={s.unit} min="0" max={s.max} step="1" value={s.val} aria-describedby={`mk-${s.key}-help`} />
+            <p class="mk-help" id={`mk-${s.key}-help`}>{s.help}</p>
+          </div>
+        ))}
+      </div>
+      <div class="body" data-mk-res aria-live="polite"></div>
+    </section>
+  ) : (
+    <p class="lede">{k.error}</p>
+  )}
+
+  <script type="application/json" id="mk-data" set:html={JSON.stringify(data)}></script>
+  <script type="application/json" id="mk-copy" set:html={JSON.stringify({ ...k, helpLines: undefined, lang })}></script>
+</Base>
+
+<script>
+  // Season replay: a flat stake on chosen drivers, priced at Kalshi plus a bookmaker margin.
+  const STAKE = 10;
+  const AGE_KEY = "lg_f1_age18";
+  const RACE_MS = 2.5 * 3600 * 1000;
+  const root = document.querySelector<HTMLElement>("[data-mk]");
+  const data = JSON.parse(document.getElementById("mk-data")?.textContent || "{}");
+  const k = JSON.parse(document.getElementById("mk-copy")?.textContent || "{}");
+  const lang: string = k.lang;
+  const s: any = { market: "win", when: 0, top: 6, margin: 0.05, edge: 0.05 };
+
+  const esc = (v: any) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const num = (v: number, d: number) => { const t = v.toFixed(d); return lang === "fr" ? t.replace(".", ",") : t; };
+  const sign = (v: number) => (v < 0 ? "−" : v > 0 ? "+" : "");
+  const money = (v: number) => lang === "fr" ? `${sign(v)}${num(Math.abs(v), 0)} €` : `${sign(v)}€${num(Math.abs(v), 0)}`;
+  const pc = (v: number) => `${sign(v)}${num(Math.abs(v) * 100, 0)}${lang === "fr" ? " %" : "%"}`;
+  const cls = (v: number) => (v > 0 ? "up" : v < 0 ? "down" : "");
+
+  function cost(d: any) {
+    const q = d[s.market]; const p = q ? q[s.when] : null;
+    return p == null || p <= 0 ? null : Math.min(p * (1 + s.margin), 0.99);
+  }
+  const prob = (d: any) => (s.market === "win" ? d.p_win : d.p_podium);
+  const hit = (d: any) => (s.market === "win" ? d.won : d.on_podium);
+
+  function simulate(races: any[], pick: (ds: any[]) => any[]) {
+    const out: any = { bets: [], n: 0, wins: 0, staked: 0, profit: 0, curve: [] };
+    for (const r of races) {
+      for (const d of pick(r.drivers.filter((x: any) => cost(x) != null))) {
+        const c = cost(d)!, h = hit(d), pl = h ? STAKE / c - STAKE : -STAKE;
+        out.n++; out.wins += h ? 1 : 0; out.staked += STAKE; out.profit += pl;
+        out.bets.push({ round: r.round, driver: d.driver, p: prob(d), c, hit: h, pl });
+      }
+      out.curve.push(out.profit);
+    }
+    return out;
+  }
+  const best = (key: (d: any) => number) => (ds: any[]) => {
+    let b: any = null; for (const d of ds) if (!b || key(d) > key(b)) b = d; return b ? [b] : [];
+  };
+  function strategies(races: any[]) {
+    return {
+      // Only the model's top s.top drivers: its numbers further back are not meaningful
+      value: simulate(races, (ds) => ds.slice().sort((a, b) => prob(b) - prob(a)).slice(0, s.top).filter((d) => prob(d) - cost(d)! >= s.edge)),
+      model: simulate(races, best(prob)),
+      market: simulate(races, best((d) => d[s.market][s.when])),
+    };
+  }
+  // Log loss of the model and of the de-vigged market
+  function score(races: any[]) {
+    const total = s.market === "win" ? 1 : 3; let m = 0, q = 0, better = 0, n = 0;
+    const ll = (p: number, y: boolean) => { p = Math.min(Math.max(p, 1e-4), 1 - 1e-4); return -(y ? Math.log(p) : Math.log(1 - p)); };
+    for (const r of races) {
+      const ds = r.drivers.filter((d: any) => d[s.market] && d[s.market][s.when] != null);
+      const sum = ds.reduce((a: number, d: any) => a + d[s.market][s.when], 0);
+      if (!ds.length || !sum) continue;
+      let rm = 0, rq = 0;
+      for (const d of ds) {
+        const y = hit(d), pk = (d[s.market][s.when] * total) / sum;
+        if (s.market === "win") { if (y) { rm += ll(d.p_win, true); rq += ll(pk, true); } }
+        else { rm += ll(d.p_podium, y) / ds.length; rq += ll(pk, y) / ds.length; }
+      }
+      m += rm; q += rq; n++; if (rm < rq) better++;
+    }
+    return n ? { model: m / n, market: q / n, better, n } : null;
+  }
+  function chart(races: any[], res: any, width: number) {
+    const W = Math.max(300, Math.min(720, width)), H = W < 480 ? 180 : 220, P = { l: 42, r: 8, t: 10, b: 24 };
+    const keys = ["market", "model", "value"];
+    const all = [0, ...keys.flatMap((x) => res[x].curve)];
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (hi - lo < 20) { hi += 10; lo -= 10; }
+    const n = races.length;
+    const x = (i: number) => P.l + (n > 1 ? i / (n - 1) : 0.5) * (W - P.l - P.r);
+    const y = (v: number) => P.t + ((hi - v) / (hi - lo)) * (H - P.t - P.b);
+    let h = `<svg class="mk-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(k.chart)}">`;
+    h += `<line class="zero" x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+    const gap = (H - P.t - P.b) * 0.08;
+    for (const v of [hi, 0, lo]) if (v === 0 || Math.abs(y(v) - y(0)) > gap) h += `<text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end">${sign(v)}${Math.abs(Math.round(v))}</text>`;
+    races.forEach((r, i) => { if (n <= 12 || i % 2 === 0 || i === n - 1) h += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${r.round}</text>`; });
+    for (const key of keys) h += `<polyline class="${key}" points="${res[key].curve.map((v: number, i: number) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`;
+    return h + "</svg>";
+  }
+  const frac = (n: number, d: number, label: string) =>
+    `<div class="stat"><div class="frac" aria-hidden="true"><span class="n">${n}</span><span class="s"></span><span class="d">${d}</span></div><p class="lbl"><span class="sr-only">${n} / ${d} </span>${esc(label)}</p></div>`;
+  const big = (v: string, c: string, label: string) =>
+    `<div class="stat"><div class="whole ${c}">${esc(v)}</div><p class="lbl">${esc(label)}</p></div>`;
+
+  function render() {
+    const out = root!.querySelector<HTMLElement>("[data-mk-res]")!;
+    const races = (data.market || []).filter((r: any) => r.drivers?.length);
+    const res: any = strategies(races), v = res.value;
+    let h = `<div class="mk-stats">${big(money(v.profit), cls(v.profit), k.profit)}${big(v.staked ? pc(v.profit / v.staked) : "–", cls(v.profit), k.roi)}${frac(v.wins, v.n, k.bets)}</div>`;
+    h += `<div class="scroll"><table><caption class="sr-only">${esc(k.strategies)}</caption><thead><tr><th>${esc(k.strategy)}</th><th class="r">${esc(k.nBets)}</th><th class="r">${esc(k.won)}</th><th class="r">${esc(k.pl)}</th><th class="r">${esc(k.roiShort)}</th></tr></thead><tbody>`;
+    for (const [key, label] of [["value", k.sValue], ["model", k.sModel], ["market", k.sMarket]]) {
+      const r = res[key];
+      h += `<tr><td><i class="key ${key}" aria-hidden="true"></i>${esc(label)}</td><td class="r num">${r.n}</td><td class="r num">${r.wins}</td><td class="r num ${cls(r.profit)}">${esc(money(r.profit))}</td><td class="r num ${cls(r.profit)}">${r.staked ? esc(pc(r.profit / r.staked)) : "–"}</td></tr>`;
+    }
+    h += "</tbody></table></div>";
+    if (races.length) h += `<h3 class="mk-sub">${esc(k.chart)}</h3>${chart(races, res, out.clientWidth || 720)}`;
+    const sc = score(races);
+    if (sc) h += `<h3 class="mk-sub">${esc(k.score)}</h3><p>${esc(k.scoreText.replace("{m}", num(sc.model, 3)).replace("{k}", num(sc.market, 3)).replace("{b}", sc.better).replace("{n}", sc.n))}</p><p class="muted small">${esc(k.scoreNote)}</p>`;
+    h += `<details class="mk-bets"><summary>${esc(k.betsList)} (${v.n})</summary>`;
+    if (!v.bets.length) h += `<p class="muted">${esc(k.none)}</p>`;
+    else {
+      h += `<div class="scroll"><table><tbody>`;
+      for (const b of v.bets) h += `<tr><td class="num">R${b.round}</td><td class="mono">${esc(b.driver)}</td><td class="r num">${num(b.p * 100, 0)}% / ${num(b.c * 100, 0)}%</td><td class="r num">${esc(k.atOdds)} ${num(1 / b.c, 2)}</td><td class="r num ${cls(b.pl)}">${esc(money(b.pl))}</td></tr>`;
+      h += "</tbody></table></div>";
+    }
+    out.innerHTML = h + "</details>";
+  }
+
+  if (root) {
+    root.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-mk-key]");
+      if (!b) return;
+      const key = b.dataset.mkKey!, val = b.dataset.mkVal!;
+      s[key] = key === "market" ? val : Number(val);
+      b.parentElement!.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
+    root.addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement, key = t.dataset.mkRange;
+      if (!key) return;
+      s[key] = Number(t.value) / 100;
+      root.querySelector(`[data-mk-out="${key}"]`)!.textContent = t.value + (t.dataset.unit || "");
+      render();
+    });
+    render();
+    let w = root.querySelector<HTMLElement>("[data-mk-res]")!.clientWidth;
+    window.addEventListener("resize", () => { const nw = root.querySelector<HTMLElement>("[data-mk-res]")!.clientWidth; if (Math.abs(nw - w) > 40) { w = nw; render(); } });
+  }
+
+  // Current race: an 18+ self-declaration, then the lowest odds worth taking for the predicted podium.
+  const n = data.next;
+  const start = Date.parse(n?.race_utc || "");
+  const liveRace = n && n.status === "predicted" && n.drivers?.length && !(start && Date.now() > start + RACE_MS) ? n : null;
+  if (liveRace) {
+    const wrap = document.querySelector<HTMLElement>("[data-mk-live-wrap]")!;
+    const lm = liveRace.live_market;
+    const when = (iso: string) => { const t = Date.parse(iso || ""); return t ? new Date(t).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : ""; };
+    wrap.querySelector("[data-mk-live-meta]")!.textContent = (liveRace.name || "") + (lm ? k.liveMeta.replace("{t}", when(lm.taken_utc)) : "");
+    wrap.hidden = false;
+    let edge = 0.05;
+    const dlg = document.createElement("dialog");
+    dlg.className = "mk-dlg";
+    dlg.setAttribute("aria-labelledby", "mk-dlg-title");
+    document.body.appendChild(dlg);
+    const head = (t: string) => `<div class="mk-dlg-head"><h2 id="mk-dlg-title">${esc(t)}</h2><button type="button" class="mk-x" data-dlg="close" aria-label="${esc(k.close)}">×</button></div>`;
+    const table = (key: string, label: string) => {
+      const prices = (lm || {})[key] || {};
+      let h = `<table><caption>${esc(label)}</caption><thead><tr><th>${esc(k.driver)}</th><th class="r">${esc(k.modelP)}</th><th class="r">${esc(k.minOdds)}</th><th class="r">${esc(k.kalshiNow)}</th></tr></thead><tbody>`;
+      for (const d of liveRace.drivers.slice(0, 3)) {
+        const p = key === "win" ? d.p_win : d.p_podium, mo = p - edge > 0 ? 1 / (p - edge) : null;
+        const price = prices[d.driver], ko = price > 0 ? 1 / price : null, ok = mo != null && ko != null && ko >= mo;
+        h += `<tr><td class="mono">${esc(d.driver)}</td><td class="r num">${num(p * 100, 0)}%</td><td class="r num"><b>${mo != null ? num(mo, 2) : esc(k.noOdds)}</b></td><td class="r num${ok ? " up" : ""}">${ko == null ? "–" : num(ko, 2) + (ok ? ` <span aria-hidden="true">✓</span><span class="sr-only">${esc(k.clears)}</span>` : "")}</td></tr>`;
+      }
+      return h + "</tbody></table>";
+    };
+    const tables = () => table("win", k.win) + table("podium", k.podium);
+    const ageView = () => { dlg.innerHTML = `<div class="mk-dlg-in">${head(k.ageTitle)}<p>${esc(k.ageText)}</p><div class="actions"><button type="button" class="btn" data-dlg="yes">${esc(k.ageYes)}</button><button type="button" class="link-btn" data-dlg="no">${esc(k.ageNo)}</button></div></div>`; };
+    const calcView = () => {
+      const val = Math.round(edge * 100);
+      dlg.innerHTML = `<div class="mk-dlg-in">${head(k.dlgTitle.replace("{name}", liveRace.name || ""))}` +
+        (lm ? "" : `<p class="muted small">${esc(k.noPrices)}</p>`) +
+        (start && Date.now() > start ? `<p class="muted small">${esc(k.started)}</p>` : "") +
+        `<p>${esc(k.dlgIntro)}</p><div class="mk-ctl"><label class="mk-lbl" for="mk-dlg-edge">${esc(k.edge)} <output data-dlg-out>${val} pts</output></label>` +
+        `<input type="range" id="mk-dlg-edge" data-dlg-edge min="0" max="20" step="1" value="${val}" aria-describedby="mk-dlg-help" /><p class="mk-help" id="mk-dlg-help">${esc(k.liveEdgeHelp)}</p></div><div data-dlg-tables>${tables()}</div></div>`;
+    };
+    const ageOk = () => { try { return localStorage.getItem(AGE_KEY) === "1"; } catch { return false; } };
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) { dlg.close(); return; }
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-dlg]");
+      if (!b) return;
+      if (b.dataset.dlg === "yes") { try { localStorage.setItem(AGE_KEY, "1"); } catch {} calcView(); dlg.querySelector<HTMLElement>("[data-dlg-edge]")?.focus(); }
+      else dlg.close();
+    });
+    dlg.addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement;
+      if (!t.hasAttribute("data-dlg-edge")) return;
+      edge = Number(t.value) / 100;
+      dlg.querySelector("[data-dlg-out]")!.textContent = t.value + " pts";
+      dlg.querySelector("[data-dlg-tables]")!.innerHTML = tables();
+    });
+    wrap.querySelector("[data-mk-live]")!.addEventListener("click", () => { ageOk() ? calcView() : ageView(); dlg.showModal(); });
+  }
+</script>

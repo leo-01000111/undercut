@@ -88,7 +88,7 @@ const podAvg = num(lang, Math.round((sm.podium_overlap_avg ?? 0) * 10) / 10, Num
             ))}</ol>
           </div>
         </div>
-        <div class="actions"><a class="btn" href={href(lang, raceUrlPath(year, last.round))}>{c.seeRace(gp(lang, last.name))}</a></div>
+        <div class="actions"><a class="btn" href={href(lang, raceUrlPath(year, last.round))}>{c.seeRace(gp(lang, last.name))}</a><a class="btn btn-ghost" href={betUrl}>{c.betLast}</a></div>
       </div>
     </section>
   )}
