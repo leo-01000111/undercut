@@ -1,0 +1,157 @@
+---
+// One race: the call, predicted podium against the result, the whole field, why, inputs, market.
+import Base from "../layouts/Base.astro";
+import Driver from "../components/Driver.astro";
+import { copy, href, type Lang } from "../lib/i18n";
+import { raceDoc, seasonRounds, raceUrlPath, driverShort, gp } from "../lib/data";
+import { pct, num, date, dateTime, gridCell, sourceName } from "../lib/fmt";
+
+interface Props { lang: Lang; year: number; round: number }
+const { lang, year, round } = Astro.props;
+const c = copy[lang];
+const r = raceDoc(year, round);
+const drivers: any[] = r.drivers ?? [];
+const done = r.status === "result" && r.accuracy;
+const a = r.accuracy ?? {};
+const byDriver: Record<string, any> = Object.fromEntries(drivers.map((d) => [d.driver, d]));
+const lead = drivers[0];
+const rounds = seasonRounds(year);
+const i = rounds.findIndex((x: any) => x.round === round);
+const prev = i > 0 ? rounds[i - 1] : null;
+const next = i >= 0 && i < rounds.length - 1 ? rounds[i + 1] : null;
+const meta = c.meta(round, r.location, date(lang, r.race_utc ?? r.race_date));
+const predPodium: string[] = done ? a.podium_predicted ?? [] : drivers.slice(0, 3).map((d) => d.driver);
+
+// Per-driver pull on the predicted order (log-strength vs the field average), one scale per race.
+const whyTop = drivers.filter((d) => d.why).slice(0, 5);
+const entries = (why: Record<string, number>) =>
+  Object.entries(why ?? {}).filter(([, v]) => Math.abs(v) >= 0.05).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 5);
+const whyMax = Math.max(0.0001, ...whyTop.flatMap((d) => entries(d.why).map(([, v]) => Math.abs(v))));
+const market: any[] = r.market ?? [];
+const w = r.weather;
+const description = done
+  ? `${meta} ${c.verdict(!!a.winner_hit, a.podium_overlap ?? 0)}`
+  : lead ? `${meta} ${c.lead(driverShort(lead.driver), pct(lang, lead.p_win))}` : meta;
+---
+<Base lang={lang} path={raceUrlPath(year, round)} title={`${gp(lang, r.name)} ${year}`} description={description} nav="season">
+  <div class="page-head">
+    <h1>{gp(lang, r.name)}</h1>
+    <p class="muted">{meta}</p>
+    {lead && <p class="call">{driverShort(lead.driver)} <span class="p">{pct(lang, lead.p_win)}</span></p>}
+    <p class="lede">{done ? c.verdict(!!a.winner_hit, a.podium_overlap ?? 0) : c.notRun}</p>
+  </div>
+
+  <div class="podiums">
+    <div>
+      <h3>{c.predPodium}</h3>
+      <ol>{predPodium.map((d, k) => (
+        <li><span class="pos">P{k + 1}</span><Driver code={d} team={byDriver[d]?.team} /><span class="x">{c.podium} {pct(lang, byDriver[d]?.p_podium)}</span></li>
+      ))}</ol>
+    </div>
+    {done && (
+      <div>
+        <h3>{c.result}</h3>
+        <ol>{(a.podium_actual ?? []).map((d: string, k: number) => (
+          <li class={predPodium.includes(d) ? "came-true" : undefined}><span class="pos">P{k + 1}</span><Driver code={d} team={byDriver[d]?.team} /><span class="x">{c.grid} {gridCell(lang, byDriver[d]?.grid)}</span></li>
+        ))}</ol>
+      </div>
+    )}
+  </div>
+
+  <section class="section" aria-labelledby="field-h">
+    <div class="aside"><h2 id="field-h">{c.fullField}</h2></div>
+    <div class="body">
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th class="r">#</th><th>{c.driver}</th><th class="r">{c.grid}</th><th class="r">{c.win}</th><th class="r">{c.podium}</th><th class="r hide-sm">{c.top10}</th>
+            {done && <th class="r">{c.finished}</th>}
+          </tr></thead>
+          <tbody>
+            {drivers.map((d, k) => (
+              <tr class={k < 3 ? "lead" : undefined}>
+                <td class="r num">{k + 1}</td><td><Driver code={d.driver} team={d.team} /></td>
+                <td class="r num">{gridCell(lang, d.grid)}</td><td class="r num">{pct(lang, d.p_win)}</td><td class="r num">{pct(lang, d.p_podium)}</td>
+                <td class="r num hide-sm">{pct(lang, d.p_top10)}</td>
+                {done && <td class={`r num ${d.finish && d.finish <= 3 ? (predPodium.includes(d.driver) ? "came-true" : "") : "muted"}`}>{d.finish ? "P" + d.finish : "DNF"}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {whyTop.length > 0 && (
+    <section class="section" aria-labelledby="why-h">
+      <div class="aside">
+        <h2 id="why-h">{c.whyTitle}</h2>
+        <p>{c.whyText}</p>
+      </div>
+      <div class="body pull">
+        {whyTop.map((d) => (
+          <div>
+            <h3><Driver code={d.driver} team={d.team} /></h3>
+            <ul class="bars">
+              {entries(d.why).map(([k, v]) => (
+                <li>
+                  <span>{c.groups[k] ?? k}</span>
+                  <span class="track" aria-hidden="true"><span class={v > 0 ? "up" : "down"} style={`width:${((Math.abs(v) / whyMax) * 50).toFixed(1)}%`}></span></span>
+                  <span class="sr-only">{v > 0 ? "+" : "−"}{num(lang, Math.abs(v), 2)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="in-h">
+    <div class="aside"><h2 id="in-h">{c.inputsTitle}</h2></div>
+    <div class="body">
+      <dl class="facts">
+        {r.grid_source && <><dt>{c.gridUsed}</dt><dd>{c.gridSrc[r.grid_source] ?? r.grid_source}</dd></>}
+        {w && <><dt>{c.weatherLbl}</dt><dd>{c.weatherLine(!!w.wet, num(lang, w.temp_c, 0), num(lang, w.rain_mm, 1), num(lang, w.wind_ms, 0), num(lang, w.humidity_pct, 0))}</dd></>}
+        {Object.entries(r.inputs ?? {}).map(([k, v]: [string, any]) => (
+          <><dt>{c.inputNames[k] ?? k}</dt><dd>{v.source === "none" ? c.noSource : `${sourceName(v.source)}, ${dateTime(lang, v.fetched_at)}`}</dd></>
+        ))}
+        {r.model?.family && <><dt>{c.modelLbl}</dt><dd class="mono">{r.model.family}</dd></>}
+      </dl>
+    </div>
+  </section>
+
+  {market.length > 0 && (
+    <section class="section" aria-labelledby="mk-h">
+      <div class="aside">
+        <h2 id="mk-h">{c.marketTitle}</h2>
+        <p>{c.marketText}</p>
+      </div>
+      <div class="body">
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th></th><th class="r" colspan="2">{c.win}</th><th class="r" colspan="2">{c.podium}</th></tr>
+              <tr><th>{c.driver}</th><th class="r">{c.mModel}</th><th class="r">{c.mMarket}</th><th class="r">{c.mModel}</th><th class="r">{c.mMarket}</th></tr>
+            </thead>
+            <tbody>
+              {market.map((m) => (
+                <tr>
+                  <td><Driver code={m.driver} team={m.team} />{m.won && <span class="came-true"> ✓<span class="sr-only">{c.winnerCalled}</span></span>}</td>
+                  <td class="r num">{pct(lang, m.p_win)}</td><td class="r num">{pct(lang, m.win?.[0])}</td>
+                  <td class="r num">{pct(lang, m.p_podium)}</td><td class="r num">{pct(lang, m.podium?.[0])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <nav class="pager" aria-label={c.backSeason(year)}>
+    {prev ? <a href={href(lang, raceUrlPath(year, prev.round))}><span>{c.prev}</span>{gp(lang, prev.name)}</a> : <span></span>}
+    <a href={href(lang, `/${year}/`)}><span>&nbsp;</span>{c.backSeason(year)}</a>
+    {next ? <a href={href(lang, raceUrlPath(year, next.round))} style="text-align:right"><span>{c.next}</span>{gp(lang, next.name)}</a> : <span></span>}
+  </nav>
+</Base>

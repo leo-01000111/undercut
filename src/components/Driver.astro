@@ -1,0 +1,7 @@
+---
+import { teamColor } from "../lib/fmt";
+import { driverShort } from "../lib/data";
+interface Props { code: string; team?: string; name?: boolean }
+const { code, team, name = true } = Astro.props;
+---
+<span class="drv"><span class="dot" style={`background:${teamColor(team)}`} aria-hidden="true"></span><b>{code}</b>{name && driverShort(code) !== code && <span class="nm">{driverShort(code)}</span>}</span>

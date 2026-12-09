@@ -1,0 +1,126 @@
+{
+ "ALB": {
+  "name": "Alexander Albon",
+  "short": "Albon"
+ },
+ "ALO": {
+  "name": "Fernando Alonso",
+  "short": "Alonso"
+ },
+ "ANT": {
+  "name": "Andrea Kimi Antonelli",
+  "short": "Antonelli"
+ },
+ "BEA": {
+  "name": "Oliver Bearman",
+  "short": "Bearman"
+ },
+ "BEG": {
+  "name": "Dino Beganovic",
+  "short": "Beganovic"
+ },
+ "BOR": {
+  "name": "Gabriel Bortoleto",
+  "short": "Bortoleto"
+ },
+ "BOT": {
+  "name": "Valtteri Bottas",
+  "short": "Bottas"
+ },
+ "BRO": {
+  "name": "Luke Browning",
+  "short": "Browning"
+ },
+ "CAM": {
+  "name": "Rafael Câmara",
+  "short": "Câmara"
+ },
+ "COL": {
+  "name": "Franco Colapinto",
+  "short": "Colapinto"
+ },
+ "DOO": {
+  "name": "Jack Doohan",
+  "short": "Doohan"
+ },
+ "DRU": {
+  "name": "Felipe Drugovich",
+  "short": "Drugovich"
+ },
+ "GAS": {
+  "name": "Pierre Gasly",
+  "short": "Gasly"
+ },
+ "HAD": {
+  "name": "Isack Hadjar",
+  "short": "Hadjar"
+ },
+ "HAM": {
+  "name": "Lewis Hamilton",
+  "short": "Hamilton"
+ },
+ "HIR": {
+  "name": "Ryo Hirakawa",
+  "short": "Hirakawa"
+ },
+ "HUL": {
+  "name": "Nico Hülkenberg",
+  "short": "Hülkenberg"
+ },
+ "IWA": {
+  "name": "Ayumu Iwasa",
+  "short": "Iwasa"
+ },
+ "LAW": {
+  "name": "Liam Lawson",
+  "short": "Lawson"
+ },
+ "LEC": {
+  "name": "Charles Leclerc",
+  "short": "Leclerc"
+ },
+ "LIN": {
+  "name": "Arvid Lindblad",
+  "short": "Lindblad"
+ },
+ "NOR": {
+  "name": "Lando Norris",
+  "short": "Norris"
+ },
+ "OCO": {
+  "name": "Esteban Ocon",
+  "short": "Ocon"
+ },
+ "PER": {
+  "name": "Sergio Pérez",
+  "short": "Pérez"
+ },
+ "PIA": {
+  "name": "Oscar Piastri",
+  "short": "Piastri"
+ },
+ "RUS": {
+  "name": "George Russell",
+  "short": "Russell"
+ },
+ "SAI": {
+  "name": "Carlos Sainz",
+  "short": "Sainz"
+ },
+ "STR": {
+  "name": "Lance Stroll",
+  "short": "Stroll"
+ },
+ "TSU": {
+  "name": "Yuki Tsunoda",
+  "short": "Tsunoda"
+ },
+ "VER": {
+  "name": "Max Verstappen",
+  "short": "Verstappen"
+ },
+ "VES": {
+  "name": "Frederik Vesti",
+  "short": "Vesti"
+ }
+}

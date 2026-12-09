@@ -1,0 +1,36 @@
+---
+// Championship tables: odds while the season runs, final standings once it is over.
+import Driver from "./Driver.astro";
+import { copy, type Lang } from "../lib/i18n";
+import { pct, teamColor } from "../lib/fmt";
+interface Props { lang: Lang; title: any; maxDrivers?: number; maxTeams?: number }
+const { lang, title: t, maxDrivers = 25, maxTeams = 12 } = Astro.props;
+const c = copy[lang];
+const over = t.races_left === 0;
+const drivers = (t.drivers ?? []).slice(0, maxDrivers);
+const teams = (t.teams ?? []).slice(0, maxTeams);
+---
+<div class="cals">
+  <div class="scroll">
+    <table>
+      <thead><tr><th class="r">#</th><th>{c.drivers}</th><th class="r">{c.pts}</th>{!over && <><th class="r">{c.champ}</th><th class="r">{c.top3}</th></>}</tr></thead>
+      <tbody>
+        {drivers.map((r: any, i: number) => (
+          <tr><td class="r num">{i + 1}</td><td><Driver code={r.driver} team={r.team} /></td><td class="r num">{Math.round(r.points)}</td>
+            {!over && <><td class="r num">{pct(lang, r.p_champion)}</td><td class="r num">{pct(lang, r.p_top3)}</td></>}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th class="r">#</th><th>{c.teams}</th><th class="r">{c.pts}</th>{!over && <th class="r">{c.champ}</th>}</tr></thead>
+      <tbody>
+        {teams.map((r: any, i: number) => (
+          <tr><td class="r num">{i + 1}</td><td><span class="drv"><span class="dot" style={`background:${teamColor(r.team)}`} aria-hidden="true"></span>{r.team}</span></td><td class="r num">{Math.round(r.points)}</td>
+            {!over && <td class="r num">{pct(lang, r.p_champion)}</td>}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

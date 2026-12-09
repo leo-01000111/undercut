@@ -1,0 +1,64 @@
+---
+import "../styles/global.css";
+import Wordmark from "../components/Wordmark.astro";
+import { copy, href, type Lang } from "../lib/i18n";
+import { seasons } from "../lib/data";
+
+interface Props { lang: Lang; path: string; title?: string; description?: string; nav?: "season" | "how" }
+const { lang, path, title, description, nav } = Astro.props;
+const c = copy[lang];
+const other: Lang = lang === "en" ? "fr" : "en";
+const site = Astro.site!.toString().replace(/\/$/, "");
+const latest = seasons()[0]?.year;
+const fullTitle = title ? `${title} | Undercut` : `Undercut: ${c.tagline}`;
+const desc = description ?? c.intro;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={desc} />
+  <link rel="canonical" href={site + href(lang, path)} />
+  <link rel="alternate" hreflang="en" href={site + href("en", path)} />
+  <link rel="alternate" hreflang="fr" href={site + href("fr", path)} />
+  <link rel="alternate" hreflang="x-default" href={site + path} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Undercut" />
+  <meta property="og:title" content={title ?? "Undercut"} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:url" content={site + href(lang, path)} />
+  <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_GB"} />
+  <meta name="theme-color" content="#F3EEE2" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="sr-only" href="#main">{lang === "fr" ? "Aller au contenu" : "Skip to content"}</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="home" href={href(lang, "/")}><Wordmark height={34} /></a>
+      <nav class="site-nav" aria-label={lang === "fr" ? "Principal" : "Main"}>
+        {latest && <a href={href(lang, `/${latest}/`)} aria-current={nav === "season" ? "page" : undefined}>{c.navSeason(latest)}</a>}
+        <a href={href(lang, "/how/")} aria-current={nav === "how" ? "page" : undefined}>{c.navHow}</a>
+        <a href={href(other, path)} hreflang={other} lang={other}>{c.otherLang}</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <slot />
+  </main>
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>{c.footNote}</p>
+      <nav aria-label="Footer">
+        <a href={lang === "fr" ? "https://leongorecki.eu/fr/" : "https://leongorecki.eu/"}>{c.footMade}</a>
+        <a href="https://github.com/leo-01000111/F1-Predictor">{c.footCode}</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

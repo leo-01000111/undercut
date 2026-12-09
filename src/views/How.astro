@@ -1,0 +1,125 @@
+---
+// How it works: inputs, pipeline, model, data and testing. Text from the F1-Predictor write-up.
+import Base from "../layouts/Base.astro";
+import { copy, type Lang } from "../lib/i18n";
+import { live } from "../lib/data";
+import { pct } from "../lib/fmt";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+const m = live.model ?? {};
+const imp: any[] = (m.importance ?? []).filter((g: any) => g.share >= 0.01);
+const impMax = imp[0]?.share ?? 1;
+
+const T = {
+  en: {
+    whatTitle: "What it does",
+    what: "It predicts the result of a Grand Prix once qualifying is over. It is trained on every season from 2014. The inputs are qualifying and practice results, driver and team history, circuit history and the race-day forecast. An XGBoost ranking model orders the drivers, a second model estimates each car's chance of finishing, and a race simulation turns both into chances of a win, P2, P3, the podium, the top 6 and the top 10. GitHub Actions runs it every race weekend and this site is rebuilt from its output.",
+    pipeTitle: "From data to a prediction",
+    pipe: [
+      ["Data", "Race, qualifying, practice, pit-stop and sprint data from 2014 (FastF1), live qualifying and practice (OpenF1), and weather (Open-Meteo)."],
+      ["Features", "35 inputs: grid position and qualifying gaps, car pace, long-run pace from Friday practice, driver form and Elo rating, team form, circuit history, reliability and weather. Each one uses only races before the one being predicted."],
+      ["Model", "Two parts. A ranking model (five XGBoost rankers averaged) learns the order of the cars that reach the finish, and a logistic model gives each car's chance of finishing at all. Recent seasons get more weight in training."],
+      ["Simulation", "10,000 simulated races. In each, some cars retire according to their chance of finishing and the rest finish in a Plackett-Luce order drawn from the ranking scores. That gives a probability for every driver and every position."],
+      ["Publishing", "GitHub Actions predicts each race after qualifying, updates the prediction if grid penalties change the starting grid, records the result, retrains, and rebuilds this site."],
+    ],
+    archTitle: "The model in detail",
+    arch: [
+      ["Two-stage model", "Five XGBoost rankers (NDCG objective, settings tuned on 2018 to 2022) trained on finishers only, plus a logistic model of each car's chance of finishing. Over 191 races predicted season by season (2018 to 2026) it beats the starting grid on log loss."],
+      ["Sample weights", "Recency weights from 0.65 for the oldest season to 1.35 for the newest."],
+      ["Probabilities", "Simulated races with retirements and a Plackett-Luce order (Gumbel-max, 10,000 draws), with the temperature fitted on a season the model did not train on. Each driver's row and each position's column sum to 1."],
+      ["Title odds", "20,000 simulated seasons. Each car's and each driver's pace comes from a Kalman filter run over every qualifying session and race so far, drawn with its uncertainty and left to drift race by race. At 32 past checkpoints (2018 to 2025) it gave the eventual champion more probability than a points-only baseline."],
+      ["Tried and archived", "A finishing-position regressor, a single ranker, and a stack of three XGBoost classifiers plus a PyTorch network."],
+    ],
+    dataTitle: "Data sources",
+    data: [
+      ["FastF1", "Race, qualifying, practice, pit-stop and sprint data from the 2014 season on."],
+      ["OpenF1", "Live qualifying, starting grid and practice data on race weekends."],
+      ["Jolpica", "Sprint results on race weekends."],
+      ["Open-Meteo", "Circuit weather: temperature, rain, wind and humidity, archived and race-day forecast."],
+      ["Kalshi", "Market prices, shown next to the model on race pages. They are not an input."],
+    ],
+    testTitle: "How it is tested",
+    test: "Models are chosen with a walk-forward backtest from 2018: each season is predicted by a model trained only on the seasons before it, and scored on top-3 log loss against the starting grid. A new production model replaces the current one only if it is not clearly worse on the current season's races it has not seen. After each real race the prediction is compared with the result, and every race page on this site shows that comparison.",
+  },
+  fr: {
+    whatTitle: "Ce que ça fait",
+    what: "Il prédit le résultat d'un Grand Prix une fois les qualifications terminées. Il est entraîné sur toutes les saisons depuis 2014. Les entrées sont les qualifications et les essais libres, l'historique des pilotes et des écuries, l'historique du circuit et la prévision météo du jour de course. Un modèle de classement XGBoost ordonne les pilotes, un second modèle estime la probabilité de chaque voiture de finir, et une simulation de course en tire les chances de victoire, de P2, de P3, de podium, de top 6 et de top 10. GitHub Actions le lance à chaque week-end de course et ce site est reconstruit à partir de ses résultats.",
+    pipeTitle: "Des données au pronostic",
+    pipe: [
+      ["Données", "Courses, qualifications, essais libres, arrêts aux stands et sprints depuis 2014 (FastF1), qualifications et essais en direct (OpenF1), météo (Open-Meteo)."],
+      ["Caractéristiques", "35 entrées : position sur la grille et écarts en qualification, rythme de la voiture, rythme en longs relais aux essais du vendredi, forme et classement Elo des pilotes, forme des écuries, historique du circuit, fiabilité et météo. Chacune n'utilise que les courses antérieures à celle qu'on prédit."],
+      ["Modèle", "Deux parties. Un modèle de classement (cinq classeurs XGBoost moyennés) apprend l'ordre des voitures qui voient l'arrivée, et un modèle logistique donne à chaque voiture sa probabilité de finir la course. Les saisons récentes pèsent plus à l'entraînement."],
+      ["Simulation", "10 000 courses simulées. Dans chacune, certaines voitures abandonnent selon leur probabilité de finir et les autres arrivent dans un ordre de Plackett-Luce tiré des scores de classement. Cela donne une probabilité pour chaque pilote et chaque position."],
+      ["Publication", "GitHub Actions prédit chaque course après les qualifications, met à jour le pronostic si des pénalités modifient la grille de départ, enregistre le résultat, réentraîne le modèle et reconstruit ce site."],
+    ],
+    archTitle: "Le modèle en détail",
+    arch: [
+      ["Modèle en deux étapes", "Cinq classeurs XGBoost (objectif NDCG, réglages choisis sur 2018 à 2022) entraînés sur les voitures à l'arrivée, plus un modèle logistique de la probabilité de finir. Sur 191 courses prédites saison par saison (2018 à 2026), il bat la grille de départ en perte logarithmique."],
+      ["Pondération", "Poids de récence, de 0,65 pour la saison la plus ancienne à 1,35 pour la plus récente."],
+      ["Probabilités", "Courses simulées avec abandons et ordre de Plackett-Luce (Gumbel-max, 10 000 tirages), avec une température ajustée sur une saison absente de l'entraînement. Chaque ligne pilote et chaque colonne position somment à 1."],
+      ["Probabilités du titre", "20 000 saisons simulées. Le rythme de chaque voiture et de chaque pilote vient d'un filtre de Kalman appliqué à toutes les qualifications et courses disputées jusqu'ici, tiré avec son incertitude et libre de dériver d'une course à l'autre. Sur 32 points de contrôle passés (2018 à 2025), il a donné plus de probabilité au futur champion qu'une référence fondée sur les seuls points."],
+      ["Essayés puis archivés", "Un régresseur sur la position finale, un classement seul, et un empilement de trois classifieurs XGBoost et d'un réseau PyTorch."],
+    ],
+    dataTitle: "Sources de données",
+    data: [
+      ["FastF1", "Courses, qualifications, essais libres, arrêts aux stands et sprints depuis la saison 2014."],
+      ["OpenF1", "Qualifications, grille de départ et essais en direct pendant les week-ends de course."],
+      ["Jolpica", "Résultats des sprints pendant les week-ends de course."],
+      ["Open-Meteo", "Météo sur le circuit : température, pluie, vent et humidité, archives et prévision du jour de course."],
+      ["Kalshi", "Prix du marché, affichés à côté du modèle sur les pages de course. Ce n'est pas une entrée du modèle."],
+    ],
+    testTitle: "Comment il est évalué",
+    test: "Les modèles sont choisis par un backtest glissant depuis 2018 : chaque saison est prédite par un modèle entraîné uniquement sur les saisons précédentes, et notée en perte logarithmique sur le top 3 face à la grille de départ. Un nouveau modèle de production ne remplace l'actuel que s'il n'est pas nettement moins bon sur les courses de la saison en cours qu'il n'a pas vues. Après chaque vraie course, le pronostic est comparé au résultat, et chaque page de course de ce site montre cette comparaison.",
+  },
+}[lang];
+---
+<Base lang={lang} path="/how/" title={c.howTitle} description={c.howIntro} nav="how">
+  <div class="page-head">
+    <h1>{c.howTitle}</h1>
+    <p class="lede">{c.howIntro}</p>
+  </div>
+
+  <section class="section" aria-labelledby="looks-h">
+    <div class="aside">
+      <h2 id="looks-h">{c.looksAt}</h2>
+      {m.holdout_races && <p>{c.testScore(pct(lang, m.winner_accuracy), pct(lang, m.podium_accuracy), m.holdout_races, m.holdout_years ?? [])}</p>}
+    </div>
+    <div class="body">
+      <ul class="bars">
+        {imp.map((g) => (
+          <li><span>{c.groups[g.group] ?? g.group}</span><span class="track" aria-hidden="true"><span class="fill" style={`width:${((g.share / impMax) * 100).toFixed(1)}%`}></span></span><span class="v">{pct(lang, g.share)}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="what-h">
+    <div class="aside"><h2 id="what-h">{T.whatTitle}</h2></div>
+    <div class="body"><p class="lede">{T.what}</p></div>
+  </section>
+
+  <section class="section" aria-labelledby="pipe-h">
+    <div class="aside"><h2 id="pipe-h">{T.pipeTitle}</h2></div>
+    <div class="body"><dl class="facts">{T.pipe.map(([k, v]) => <><dt><b>{k}</b></dt><dd>{v}</dd></>)}</dl></div>
+  </section>
+
+  <section class="section" aria-labelledby="arch-h">
+    <div class="aside"><h2 id="arch-h">{T.archTitle}</h2></div>
+    <div class="body"><dl class="facts">{T.arch.map(([k, v]) => <><dt><b>{k}</b></dt><dd>{v}</dd></>)}</dl></div>
+  </section>
+
+  <section class="section" aria-labelledby="data-h">
+    <div class="aside"><h2 id="data-h">{T.dataTitle}</h2></div>
+    <div class="body"><dl class="facts">{T.data.map(([k, v]) => <><dt><b>{k}</b></dt><dd>{v}</dd></>)}</dl></div>
+  </section>
+
+  <section class="section" aria-labelledby="test-h">
+    <div class="aside"><h2 id="test-h">{T.testTitle}</h2></div>
+    <div class="body">
+      <p>{T.test}</p>
+      <p><a class="link" href="https://github.com/leo-01000111/F1-Predictor">{c.repo}</a></p>
+    </div>
+  </section>
+</Base>

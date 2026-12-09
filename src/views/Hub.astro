@@ -1,0 +1,131 @@
+---
+// Home: what happens next, the last race, the season so far and every season.
+import Base from "../layouts/Base.astro";
+import Driver from "../components/Driver.astro";
+import RacesTable from "../components/RacesTable.astro";
+import Standings from "../components/Standings.astro";
+import { copy, href, type Lang } from "../lib/i18n";
+import { live, seasons, seasonDoc, raceDoc, raceUrlPath, driverShort, gp } from "../lib/data";
+import { pct, num, dateTime, gridCell } from "../lib/fmt";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+const next = live.next ?? {};
+const year: number = live.season;
+const season = seasonDoc(year);
+const sm = season?.summary ?? {};
+const nextDrivers: any[] = next.drivers ?? [];
+const lead = nextDrivers[0];
+const last = live.last;
+const lastDoc = last ? raceDoc(year, last.round) : null;
+const byDriver: Record<string, any> = Object.fromEntries((lastDoc?.drivers ?? []).map((d: any) => [d.driver, d]));
+const betUrl = "https://bet.leongorecki.eu/";
+---
+<Base lang={lang} path="/">
+  <div class="page-head">
+    <h1>{c.tagline}</h1>
+    <p class="lede">{c.intro}</p>
+  </div>
+
+  {next.status === "predicted" && lead ? (
+    <section class="section" aria-labelledby="next-h">
+      <div class="aside">
+        <h2 id="next-h">{gp(lang, next.name)}</h2>
+        <p>{c.round(next.round)}{next.location ? `, ${next.location}` : ""}.</p>
+        {next.is_wet_forecast && <p>{c.wet}</p>}
+      </div>
+      <div class="body">
+        <p class="call">{driverShort(lead.driver)} <span class="p">{pct(lang, lead.p_win)}</span></p>
+        <p class="lede">{c.lead(driverShort(lead.driver), pct(lang, lead.p_win))}</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="r">#</th><th>{c.driver}</th><th class="r">{c.grid}</th><th class="r">{c.win}</th><th class="r">{c.podium}</th></tr></thead>
+            <tbody>
+              {nextDrivers.map((d, i) => (
+                <tr class={i < 3 ? "lead" : undefined}><td class="r num">{i + 1}</td><td><Driver code={d.driver} team={d.team} /></td>
+                  <td class="r num">{gridCell(lang, d.grid)}</td><td class="r num">{pct(lang, d.p_win)}</td><td class="r num">{pct(lang, d.p_podium)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="actions"><a class="btn" href={betUrl}>{c.bet}</a></div>
+      </div>
+    </section>
+  ) : (
+    <section class="section" aria-labelledby="next-h">
+      <div class="aside"><h2 id="next-h">{c.nextRace}</h2></div>
+      <div class="body">
+        <p class="lede">{next.status === "season_over" ? c.seasonOver(year) : c.awaiting(dateTime(lang, next.quali_utc))}</p>
+        {next.name && next.status !== "season_over" && <p>{gp(lang, next.name)}, {c.round(next.round).toLowerCase()}.</p>}
+      </div>
+    </section>
+  )}
+
+  {last && lastDoc && (
+    <section class="section" aria-labelledby="last-h">
+      <div class="aside">
+        <h2 id="last-h">{c.lastRace}</h2>
+        <p>{gp(lang, last.name)}, {last.location}.</p>
+      </div>
+      <div class="body">
+        <p class="lede">{c.verdict(!!last.winner_hit, last.podium_overlap ?? 0)}</p>
+        <div class="podiums">
+          <div>
+            <h3>{c.predPodium}</h3>
+            <ol>{(last.podium_predicted ?? []).map((d: string, i: number) => (
+              <li><span class="pos">P{i + 1}</span><Driver code={d} team={byDriver[d]?.team} /><span class="x">{pct(lang, byDriver[d]?.p_podium)}</span></li>
+            ))}</ol>
+          </div>
+          <div>
+            <h3>{c.result}</h3>
+            <ol>{(last.podium_actual ?? []).map((d: string, i: number) => (
+              <li class={(last.podium_predicted ?? []).includes(d) ? "came-true" : undefined}><span class="pos">P{i + 1}</span><Driver code={d} team={byDriver[d]?.team} /><span class="x">{c.grid} {gridCell(lang, byDriver[d]?.grid)}</span></li>
+            ))}</ol>
+          </div>
+        </div>
+        <div class="actions"><a class="btn" href={href(lang, raceUrlPath(year, last.round))}>{c.seeRace(gp(lang, last.name))}</a></div>
+      </div>
+    </section>
+  )}
+
+  {season && sm.races > 0 && (
+    <section class="section" aria-labelledby="season-h">
+      <div class="aside">
+        <h2 id="season-h">{c.seasonSoFar(year)}</h2>
+        <p>{c.seasonSentence(sm.winners, sm.races, sm.grid_winners, num(lang, sm.podium_overlap_avg, 2), num(lang, sm.grid_podium_overlap_avg, 2))}</p>
+        <a class="link" href={href(lang, `/${year}/`)}>{c.navSeason(year)}</a>
+      </div>
+      <div class="body">
+        <RacesTable lang={lang} year={year} rounds={season.rounds ?? []} />
+      </div>
+    </section>
+  )}
+
+  {live.title?.drivers?.length > 0 && (
+    <section class="section" aria-labelledby="title-h">
+      <div class="aside">
+        <h2 id="title-h">{live.title.races_left === 0 ? c.standings : c.titleOdds}</h2>
+        {live.title.races_left !== 0 && <p>{c.titleAfter(live.title.after_round, live.title.races_left)}</p>}
+      </div>
+      <div class="body"><Standings lang={lang} title={live.title} maxDrivers={10} maxTeams={6} /></div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="all-h">
+    <div class="aside"><h2 id="all-h">{c.allSeasons}</h2></div>
+    <div class="body">
+      <table>
+        <tbody>
+          {seasons().map((s) => (
+            <tr>
+              <td><a class="link" href={href(lang, `/${s.year}/`)}>{s.year}</a></td>
+              <td class="muted">{s.status === "complete" ? c.complete : c.inProgress}</td>
+              <td>{c.seasonRow(s.winners, s.races, num(lang, s.podium_overlap_avg ?? 0, 2))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>

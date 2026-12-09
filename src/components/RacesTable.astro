@@ -1,0 +1,39 @@
+---
+// Every race of a season: predicted podium against the result.
+import { copy, href, type Lang } from "../lib/i18n";
+import { raceUrlPath, gp } from "../lib/data";
+interface Props { lang: Lang; year: number; rounds: any[] }
+const { lang, year, rounds } = Astro.props;
+const c = copy[lang];
+---
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th class="r">{c.colRound}</th><th>{c.colGp}</th><th>{c.colPred}</th><th>{c.colAct}</th><th class="r">{c.colHits}</th><th class="hide-sm"><span class="sr-only">{c.winnerCalled}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {rounds.map((r) => {
+        const pred: string[] = r.podium_predicted ?? [];
+        const done = r.status === "result";
+        return (
+          <tr>
+            <td class="r num">{r.round}</td>
+            <td><a href={href(lang, raceUrlPath(year, r.round))}>{gp(lang, r.name)}</a></td>
+            <td class="mono">{pred.join(" ")}</td>
+            {done ? (
+              <>
+                <td class="mono">{(r.podium_actual ?? []).map((d: string, i: number) => <>{i > 0 && " "}<span class={pred.includes(d) ? "came-true" : "missed"}>{d}</span></>)}</td>
+                <td class="r num">{r.podium_overlap}/3</td>
+                <td class="hide-sm">{r.winner_hit ? <span class="came-true">{c.winnerCalled}</span> : ""}</td>
+              </>
+            ) : (
+              <td colspan="3" class="muted">{c.toCome}</td>
+            )}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>

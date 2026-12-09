@@ -1,0 +1,89 @@
+---
+// One season: score against the grid, standout races, calibration, every race, standings.
+import Base from "../layouts/Base.astro";
+import RacesTable from "../components/RacesTable.astro";
+import Standings from "../components/Standings.astro";
+import CalChart from "../components/CalChart.astro";
+import { copy, href, type Lang } from "../lib/i18n";
+import { seasonDoc, raceUrlPath, driverShort, gp } from "../lib/data";
+import { pct, num, ranges } from "../lib/fmt";
+
+interface Props { lang: Lang; year: number }
+const { lang, year } = Astro.props;
+const c = copy[lang];
+const s = seasonDoc(year);
+const sm = s.summary ?? {};
+const hl = s.highlights ?? {};
+const cal = s.calibration ?? {};
+const t = s.title;
+---
+<Base lang={lang} path={`/${year}/`} title={c.seasonTitle(year)} nav="season"
+  description={sm.races ? c.seasonSentence(sm.winners, sm.races, sm.grid_winners, num(lang, sm.podium_overlap_avg, 2), num(lang, sm.grid_podium_overlap_avg, 2)) : undefined}>
+  <div class="page-head">
+    <h1>{c.seasonTitle(year)}</h1>
+    <p class="lede">{c.seasonStatus(s.status, sm.races ?? 0, s.rounds_total ?? sm.races ?? 0)}</p>
+  </div>
+
+  {sm.races > 0 && (
+    <section class="section" aria-labelledby="score-h">
+      <div class="aside">
+        <h2 id="score-h">{c.scoreTitle}</h2>
+        <p>{c.scoreText}</p>
+      </div>
+      <div class="body">
+        <table>
+          <thead><tr><th></th><th class="r">{c.scoreModel}</th><th class="r">{c.scoreGrid}</th></tr></thead>
+          <tbody>
+            <tr><td>{c.rowWinners}</td><td class="r num">{sm.winners}/{sm.races}</td><td class="r num">{sm.grid_winners}/{sm.races}</td></tr>
+            <tr><td>{c.rowPodium}</td><td class="r num">{num(lang, sm.podium_overlap_avg, 2)}</td><td class="r num">{num(lang, sm.grid_podium_overlap_avg, 2)}</td></tr>
+            <tr><td>{c.rowExact}</td><td class="r num">{sm.podium_exact}/{sm.races}</td><td class="r num muted">–</td></tr>
+          </tbody>
+        </table>
+        {sm.brier_p1_avg != null && <p class="muted small">{c.brier(num(lang, sm.brier_p1_avg, 4))}</p>}
+      </div>
+    </section>
+  )}
+
+  {(hl.best_call || hl.biggest_upset) && (
+    <section class="section" aria-labelledby="hl-h">
+      <div class="aside"><h2 id="hl-h">{c.highlights}</h2></div>
+      <div class="body">
+        {hl.best_call && <p class="lede"><a href={href(lang, raceUrlPath(year, hl.best_call.round))}>{c.bestCall(driverShort(hl.best_call.driver), pct(lang, hl.best_call.p_win), gp(lang, hl.best_call.name), c.fromGrid(hl.best_call.grid))}</a></p>}
+        {hl.biggest_upset && <p class="lede"><a href={href(lang, raceUrlPath(year, hl.biggest_upset.round))}>{c.upset(driverShort(hl.biggest_upset.driver), pct(lang, hl.biggest_upset.p_win), gp(lang, hl.biggest_upset.name), c.fromGrid(hl.biggest_upset.grid))}</a></p>}
+      </div>
+    </section>
+  )}
+
+  {(cal.win ?? []).length > 0 && (
+    <section class="section" aria-labelledby="cal-h">
+      <div class="aside">
+        <h2 id="cal-h">{c.calTitle}</h2>
+        <p>{c.calText}</p>
+      </div>
+      <div class="body">
+        <div class="cals">
+          <CalChart lang={lang} bins={cal.win} label={c.calWin} />
+          {(cal.podium ?? []).length > 0 && <CalChart lang={lang} bins={cal.podium} label={c.calPod} />}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="races-h">
+    <div class="aside">
+      <h2 id="races-h">{c.everyRace}</h2>
+      {(s.models ?? []).map((m: any) => <p>{c.modelLine(m.family, ranges(m.rounds ?? []))}</p>)}
+    </div>
+    <div class="body"><RacesTable lang={lang} year={year} rounds={s.rounds ?? []} /></div>
+  </section>
+
+  {t?.drivers?.length > 0 && (
+    <section class="section" aria-labelledby="title-h">
+      <div class="aside">
+        <h2 id="title-h">{t.races_left === 0 ? c.standings : c.titleOdds}</h2>
+        {t.races_left !== 0 && <p>{c.titleAfter(t.after_round, t.races_left)}</p>}
+      </div>
+      <div class="body"><Standings lang={lang} title={t} /></div>
+    </section>
+  )}
+</Base>

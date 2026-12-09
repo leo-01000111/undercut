@@ -1,0 +1,9 @@
+---
+import Season from "../../../views/Season.astro";
+import { seasons } from "../../../lib/data";
+export function getStaticPaths() {
+  return seasons().map((s) => ({ params: { year: String(s.year) }, props: { year: s.year } }));
+}
+const { year } = Astro.props;
+---
+<Season lang="fr" year={year} />

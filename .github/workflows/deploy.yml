@@ -1,0 +1,71 @@
+name: Build and deploy
+
+# Rebuilds the site from the latest F1-Predictor export and publishes it to GitHub Pages.
+# Runs on push, by hand, every six hours, and when F1-Predictor sends a repository_dispatch
+# of type "f1-export" after a race-weekend update.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [f1-export]
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the F1-Predictor export
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/leo-01000111/F1-Predictor.git f1src
+          git -C f1src sparse-checkout set site
+          if [ -f f1src/site/f1/index.json ] && [ -f f1src/site/f1-predictions.json ]; then
+            node scripts/sync-data.mjs f1src
+          else
+            echo "No archive export on F1-Predictor main yet; building from the committed data/."
+          fi
+          rm -rf f1src
+
+      - name: Commit new data
+        run: |
+          if [ -n "$(git status --porcelain data)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "chore: sync data from F1-Predictor [skip ci]"
+            git push
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

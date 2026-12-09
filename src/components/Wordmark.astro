@@ -1,0 +1,16 @@
+---
+// The logo: the original mark (grey lane, red dip, dot) is the u; "ndercut" sits on the
+// mark's bottom edge at half its height, slanted 25 degrees to follow its right stroke.
+interface Props { height?: number; ink?: string; accent?: string; lane?: string; caps?: boolean; label?: string }
+const { height = 40, ink = "var(--ink)", accent = "var(--red)", lane = "var(--lane)", caps = false, label = "Undercut" } = Astro.props;
+const viewBox = caps ? "2 12.5 101 25.5" : "2 12.5 110 25.5";
+const [, , w, h] = viewBox.split(" ").map(Number);
+---
+<svg viewBox={viewBox} width={Math.round((height * w) / h)} height={height} role="img" aria-label={label} style="overflow:visible">
+  <path d="M5 15 H33" fill="none" stroke={lane} stroke-width="5" stroke-linecap="round" />
+  <path d="M5 15 C12 15 11 35 19 35 H27 C35 35 34 15 43 15" fill="none" stroke={accent} stroke-width="5" stroke-linecap="round" />
+  <circle cx="43" cy="15" r="4" fill={accent} />
+  <g transform="translate(0 37.5) skewX(-25) translate(0 -37.5)">
+    <text x="36" y="37.5" font-size={caps ? 17.9 : 23.6} fill={ink} font-family="'Barlow Condensed', sans-serif" font-weight="800">{caps ? "NDERCUT" : "ndercut"}</text>
+  </g>
+</svg>

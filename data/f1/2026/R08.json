@@ -1,0 +1,612 @@
+{
+ "year": 2026,
+ "round": 8,
+ "name": "Austrian Grand Prix",
+ "location": "Spielberg",
+ "circuit_key": "red_bull_ring",
+ "quali_utc": "2026-06-27T14:00:00Z",
+ "race_utc": "2026-06-28T13:00:00Z",
+ "race_date": "2026-06-28",
+ "status": "result",
+ "generated_at": "2026-10-28T20:49:34.700012",
+ "model": {
+  "family": "two_stage_v5",
+  "trained_at": null
+ },
+ "grid_source": "starting_grid",
+ "weather": null,
+ "inputs": {},
+ "drivers": [
+  {
+   "driver": "RUS",
+   "team": "Mercedes",
+   "grid": 1,
+   "p_win": 0.594,
+   "p_p2": 0.229,
+   "p_p3": 0.0685,
+   "p_podium": 0.8915,
+   "p_top6": 0.9061,
+   "p_top10": 0.9061,
+   "p_finish": 0.9092,
+   "finish": 1
+  },
+  {
+   "driver": "ANT",
+   "team": "Mercedes",
+   "grid": 4,
+   "p_win": 0.1417,
+   "p_p2": 0.2403,
+   "p_p3": 0.2487,
+   "p_podium": 0.6307,
+   "p_top6": 0.881,
+   "p_top10": 0.8837,
+   "p_finish": 0.882,
+   "finish": 3
+  },
+  {
+   "driver": "HAM",
+   "team": "Ferrari",
+   "grid": 3,
+   "p_win": 0.1333,
+   "p_p2": 0.2603,
+   "p_p3": 0.2566,
+   "p_podium": 0.6502,
+   "p_top6": 0.8944,
+   "p_top10": 0.8969,
+   "p_finish": 0.8971,
+   "finish": 5
+  },
+  {
+   "driver": "LEC",
+   "team": "Ferrari",
+   "grid": 2,
+   "p_win": 0.0796,
+   "p_p2": 0.1578,
+   "p_p3": 0.2236,
+   "p_podium": 0.461,
+   "p_top6": 0.9024,
+   "p_top10": 0.9145,
+   "p_finish": 0.9118,
+   "finish": 8
+  },
+  {
+   "driver": "VER",
+   "team": "Red Bull Racing",
+   "grid": 5,
+   "p_win": 0.0198,
+   "p_p2": 0.0451,
+   "p_p3": 0.077,
+   "p_podium": 0.1419,
+   "p_top6": 0.7452,
+   "p_top10": 0.8865,
+   "p_finish": 0.8839,
+   "finish": 2
+  },
+  {
+   "driver": "NOR",
+   "team": "McLaren",
+   "grid": 6,
+   "p_win": 0.0167,
+   "p_p2": 0.0342,
+   "p_p3": 0.0617,
+   "p_podium": 0.1126,
+   "p_top6": 0.6807,
+   "p_top10": 0.864,
+   "p_finish": 0.862,
+   "finish": 7
+  },
+  {
+   "driver": "PIA",
+   "team": "McLaren",
+   "grid": 7,
+   "p_win": 0.011,
+   "p_p2": 0.0259,
+   "p_p3": 0.0474,
+   "p_podium": 0.0843,
+   "p_top6": 0.5797,
+   "p_top10": 0.8456,
+   "p_finish": 0.8411,
+   "finish": 4
+  },
+  {
+   "driver": "HAD",
+   "team": "Red Bull Racing",
+   "grid": 8,
+   "p_win": 0.0016,
+   "p_p2": 0.0032,
+   "p_p3": 0.007,
+   "p_podium": 0.0118,
+   "p_top6": 0.157,
+   "p_top10": 0.7925,
+   "p_finish": 0.8587,
+   "finish": 6
+  },
+  {
+   "driver": "LAW",
+   "team": "Racing Bulls",
+   "grid": 9,
+   "p_win": 0.001,
+   "p_p2": 0.0014,
+   "p_p3": 0.0022,
+   "p_podium": 0.0046,
+   "p_top6": 0.057,
+   "p_top10": 0.5491,
+   "p_finish": 0.8535,
+   "finish": 9
+  },
+  {
+   "driver": "LIN",
+   "team": "Racing Bulls",
+   "grid": 10,
+   "p_win": 0.0006,
+   "p_p2": 0.0005,
+   "p_p3": 0.0015,
+   "p_podium": 0.0026,
+   "p_top6": 0.0417,
+   "p_top10": 0.4673,
+   "p_finish": 0.8404,
+   "finish": 10
+  },
+  {
+   "driver": "COL",
+   "team": "Alpine",
+   "grid": 16,
+   "p_win": 0.0002,
+   "p_p2": 0.0003,
+   "p_p3": 0.0006,
+   "p_podium": 0.0011,
+   "p_top6": 0.0153,
+   "p_top10": 0.1821,
+   "p_finish": 0.8348,
+   "finish": 15
+  },
+  {
+   "driver": "HUL",
+   "team": "Audi",
+   "grid": 14,
+   "p_win": 0.0002,
+   "p_p2": 0.0001,
+   "p_p3": 0.0003,
+   "p_podium": 0.0006,
+   "p_top6": 0.0116,
+   "p_top10": 0.1431,
+   "p_finish": 0.8381,
+   "finish": 12
+  },
+  {
+   "driver": "ALB",
+   "team": "Williams",
+   "grid": 18,
+   "p_win": 0.0001,
+   "p_p2": 0.0002,
+   "p_p3": 0.0004,
+   "p_podium": 0.0007,
+   "p_top6": 0.008,
+   "p_top10": 0.0946,
+   "p_finish": 0.8363,
+   "finish": 17
+  },
+  {
+   "driver": "BEA",
+   "team": "Haas F1 Team",
+   "grid": 13,
+   "p_win": 0.0001,
+   "p_p2": 0.0004,
+   "p_p3": 0.0007,
+   "p_podium": 0.0012,
+   "p_top6": 0.0205,
+   "p_top10": 0.2684,
+   "p_finish": 0.8456,
+   "finish": 14
+  },
+  {
+   "driver": "GAS",
+   "team": "Alpine",
+   "grid": 11,
+   "p_win": 0.0001,
+   "p_p2": 0.0004,
+   "p_p3": 0.0011,
+   "p_podium": 0.0016,
+   "p_top6": 0.0339,
+   "p_top10": 0.3972,
+   "p_finish": 0.8854,
+   "finish": 13
+  },
+  {
+   "driver": "ALO",
+   "team": "Aston Martin",
+   "grid": 21,
+   "p_win": 0.0,
+   "p_p2": 0.0,
+   "p_p3": 0.0003,
+   "p_podium": 0.0003,
+   "p_top6": 0.0068,
+   "p_top10": 0.0826,
+   "p_finish": 0.7303,
+   "finish": 18
+  },
+  {
+   "driver": "BOR",
+   "team": "Audi",
+   "grid": 12,
+   "p_win": 0.0,
+   "p_p2": 0.0003,
+   "p_p3": 0.0004,
+   "p_podium": 0.0007,
+   "p_top6": 0.011,
+   "p_top10": 0.1639,
+   "p_finish": 0.8014,
+   "finish": 11
+  },
+  {
+   "driver": "BOT",
+   "team": "Cadillac",
+   "grid": 20,
+   "p_win": 0.0,
+   "p_p2": 0.0001,
+   "p_p3": 0.0004,
+   "p_podium": 0.0005,
+   "p_top6": 0.0091,
+   "p_top10": 0.1153,
+   "p_finish": 0.811,
+   "finish": 22
+  },
+  {
+   "driver": "OCO",
+   "team": "Haas F1 Team",
+   "grid": 15,
+   "p_win": 0.0,
+   "p_p2": 0.0001,
+   "p_p3": 0.0004,
+   "p_podium": 0.0005,
+   "p_top6": 0.0073,
+   "p_top10": 0.1093,
+   "p_finish": 0.8229,
+   "finish": 16
+  },
+  {
+   "driver": "PER",
+   "team": "Cadillac",
+   "grid": 19,
+   "p_win": 0.0,
+   "p_p2": 0.0002,
+   "p_p3": 0.0005,
+   "p_podium": 0.0007,
+   "p_top6": 0.0124,
+   "p_top10": 0.1627,
+   "p_finish": 0.8062,
+   "finish": 21
+  },
+  {
+   "driver": "SAI",
+   "team": "Williams",
+   "grid": 17,
+   "p_win": 0.0,
+   "p_p2": 0.0002,
+   "p_p3": 0.0005,
+   "p_podium": 0.0007,
+   "p_top6": 0.0144,
+   "p_top10": 0.1982,
+   "p_finish": 0.8223,
+   "finish": 20
+  },
+  {
+   "driver": "STR",
+   "team": "Aston Martin",
+   "grid": 22,
+   "p_win": 0.0,
+   "p_p2": 0.0,
+   "p_p3": 0.0002,
+   "p_podium": 0.0002,
+   "p_top6": 0.0045,
+   "p_top10": 0.0764,
+   "p_finish": 0.7494,
+   "finish": 19
+  }
+ ],
+ "accuracy": {
+  "winner_predicted": "RUS",
+  "winner_actual": "RUS",
+  "winner_hit": true,
+  "podium_predicted": [
+   "RUS",
+   "HAM",
+   "ANT"
+  ],
+  "podium_actual": [
+   "RUS",
+   "VER",
+   "ANT"
+  ],
+  "podium_overlap": 2,
+  "brier_p1": 0.0095
+ },
+ "market": [
+  {
+   "driver": "RUS",
+   "team": "Mercedes",
+   "p_win": 0.594,
+   "p_podium": 0.8915,
+   "win": [
+    0.39,
+    0.375
+   ],
+   "podium": null,
+   "won": true,
+   "on_podium": true
+  },
+  {
+   "driver": "ANT",
+   "team": "Mercedes",
+   "p_win": 0.1417,
+   "p_podium": 0.6307,
+   "win": [
+    0.275,
+    0.305
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": true
+  },
+  {
+   "driver": "HAM",
+   "team": "Ferrari",
+   "p_win": 0.1333,
+   "p_podium": 0.6502,
+   "win": [
+    0.12,
+    0.145
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "LEC",
+   "team": "Ferrari",
+   "p_win": 0.0796,
+   "p_podium": 0.461,
+   "win": [
+    0.19,
+    0.145
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "VER",
+   "team": "Red Bull Racing",
+   "p_win": 0.0198,
+   "p_podium": 0.1419,
+   "win": [
+    0.05,
+    0.05
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": true
+  },
+  {
+   "driver": "NOR",
+   "team": "McLaren",
+   "p_win": 0.0167,
+   "p_podium": 0.1126,
+   "win": [
+    0.015,
+    0.015
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "PIA",
+   "team": "McLaren",
+   "p_win": 0.011,
+   "p_podium": 0.0843,
+   "win": [
+    0.025,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "HAD",
+   "team": "Red Bull Racing",
+   "p_win": 0.0016,
+   "p_podium": 0.0118,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "LAW",
+   "team": "Racing Bulls",
+   "p_win": 0.001,
+   "p_podium": 0.0046,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "LIN",
+   "team": "Racing Bulls",
+   "p_win": 0.0006,
+   "p_podium": 0.0026,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "COL",
+   "team": "Alpine",
+   "p_win": 0.0002,
+   "p_podium": 0.0011,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "HUL",
+   "team": "Audi",
+   "p_win": 0.0002,
+   "p_podium": 0.0006,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "ALB",
+   "team": "Williams",
+   "p_win": 0.0001,
+   "p_podium": 0.0007,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "BEA",
+   "team": "Haas F1 Team",
+   "p_win": 0.0001,
+   "p_podium": 0.0012,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "GAS",
+   "team": "Alpine",
+   "p_win": 0.0001,
+   "p_podium": 0.0016,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "ALO",
+   "team": "Aston Martin",
+   "p_win": 0.0,
+   "p_podium": 0.0003,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "BOR",
+   "team": "Audi",
+   "p_win": 0.0,
+   "p_podium": 0.0007,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "BOT",
+   "team": "Cadillac",
+   "p_win": 0.0,
+   "p_podium": 0.0005,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "OCO",
+   "team": "Haas F1 Team",
+   "p_win": 0.0,
+   "p_podium": 0.0005,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "PER",
+   "team": "Cadillac",
+   "p_win": 0.0,
+   "p_podium": 0.0007,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "SAI",
+   "team": "Williams",
+   "p_win": 0.0,
+   "p_podium": 0.0007,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  },
+  {
+   "driver": "STR",
+   "team": "Aston Martin",
+   "p_win": 0.0,
+   "p_podium": 0.0002,
+   "win": [
+    0.005,
+    0.005
+   ],
+   "podium": null,
+   "won": false,
+   "on_podium": false
+  }
+ ]
+}

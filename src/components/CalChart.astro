@@ -1,0 +1,35 @@
+---
+// Calibration: predicted chance (x) against how often it happened (y), one point per bin.
+import { copy, type Lang } from "../lib/i18n";
+import { pct } from "../lib/fmt";
+interface Props { lang: Lang; bins: any[]; label: string }
+const { lang, bins, label } = Astro.props;
+const c = copy[lang];
+const W = 300, L = 34, T = 8, S = W - L - 10;
+const x = (v: number) => L + v * S;
+const y = (v: number) => T + (1 - v) * S;
+const ticks = [0, 0.25, 0.5, 0.75, 1];
+const path = bins.map((b, i) => `${i ? "L" : "M"}${x(b.predicted).toFixed(1)} ${y(b.observed).toFixed(1)}`).join(" ");
+const row = (b: any) => c.calRow(pct(lang, b.lo), pct(lang, b.hi), b.n, pct(lang, b.predicted), pct(lang, b.observed));
+---
+<figure class="cal">
+  <figcaption>{label}</figcaption>
+  <svg viewBox={`0 0 ${W} ${W + 30}`} role="img" aria-label={`${c.calTitle} ${label}`}>
+    {ticks.map((v) => (
+      <>
+        <line class="g" x1={x(0)} y1={y(v)} x2={x(1)} y2={y(v)} />
+        <line class="g" x1={x(v)} y1={y(0)} x2={x(v)} y2={y(1)} />
+        <text x={L - 6} y={y(v) + 4} text-anchor="end">{Math.round(v * 100)}</text>
+        <text x={x(v)} y={y(0) + 16} text-anchor="middle">{Math.round(v * 100)}</text>
+      </>
+    ))}
+    <line class="d" x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} />
+    <path class="l" d={path} />
+    {bins.map((b) => (
+      <circle class="pt" cx={x(b.predicted).toFixed(1)} cy={y(b.observed).toFixed(1)} r={Math.min(10, 3 + Math.sqrt(b.n) * 0.45).toFixed(1)}><title>{row(b)}</title></circle>
+    ))}
+    <text x={x(0.5)} y={W + 26} text-anchor="middle">{c.calX} %</text>
+    <text transform={`translate(10 ${y(0.5)}) rotate(-90)`} text-anchor="middle">{c.calY} %</text>
+  </svg>
+  <ul class="sr-only">{bins.map((b) => <li>{row(b)}</li>)}</ul>
+</figure>

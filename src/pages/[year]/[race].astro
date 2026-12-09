@@ -1,0 +1,12 @@
+---
+import Race from "../../views/Race.astro";
+import { seasons, raceSlug } from "../../lib/data";
+export function getStaticPaths() {
+  return seasons().flatMap((s) => (s.rounds ?? []).map((r: any) => ({
+    params: { year: String(s.year), race: raceSlug(s.rounds, r.round) },
+    props: { year: s.year, round: r.round },
+  })));
+}
+const { year, round } = Astro.props;
+---
+<Race lang="en" year={year} round={round} />
