@@ -67,7 +67,8 @@
    "p_top6": 0.805,
    "p_top10": 0.873,
    "p_finish": 0.8752,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "LEC",
@@ -106,7 +107,8 @@
    "p_top6": 0.6875,
    "p_top10": 0.8474,
    "p_finish": 0.8416,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "HAM",
@@ -171,7 +173,8 @@
    "p_top6": 0.0135,
    "p_top10": 0.1411,
    "p_finish": 0.7825,
-   "finish": 19
+   "finish": 19,
+   "dnf": true
   },
   {
    "driver": "GAS",
@@ -210,7 +213,8 @@
    "p_top6": 0.0239,
    "p_top10": 0.2408,
    "p_finish": 0.8182,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "LIN",
@@ -275,7 +279,8 @@
    "p_top6": 0.0178,
    "p_top10": 0.196,
    "p_finish": 0.7893,
-   "finish": 18
+   "finish": 18,
+   "dnf": true
   },
   {
    "driver": "ALB",

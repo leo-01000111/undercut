@@ -158,7 +158,8 @@
    "p_top6": 0.0315,
    "p_top10": 0.277,
    "p_finish": 0.8291,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "BOR",
@@ -301,7 +302,8 @@
    "p_top6": 0.0091,
    "p_top10": 0.0947,
    "p_finish": 0.7801,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   }
  ],
  "accuracy": {

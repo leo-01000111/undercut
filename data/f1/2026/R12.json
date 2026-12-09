@@ -106,7 +106,8 @@
    "p_top6": 0.7009,
    "p_top10": 0.8826,
    "p_finish": 0.8827,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "LAW",
@@ -197,7 +198,8 @@
    "p_top6": 0.0058,
    "p_top10": 0.1134,
    "p_finish": 0.7848,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "TSU",
@@ -223,7 +225,8 @@
    "p_top6": 0.0049,
    "p_top10": 0.1047,
    "p_finish": 0.8314,
-   "finish": 17
+   "finish": 17,
+   "dnf": true
   },
   {
    "driver": "ALO",
@@ -249,7 +252,8 @@
    "p_top6": 0.0071,
    "p_top10": 0.1435,
    "p_finish": 0.8151,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "BOT",
@@ -262,7 +266,8 @@
    "p_top6": 0.0064,
    "p_top10": 0.1289,
    "p_finish": 0.7661,
-   "finish": 18
+   "finish": 18,
+   "dnf": true
   },
   {
    "driver": "HUL",
@@ -288,7 +293,8 @@
    "p_top6": 0.006,
    "p_top10": 0.1161,
    "p_finish": 0.8359,
-   "finish": 19
+   "finish": 19,
+   "dnf": true
   },
   {
    "driver": "SAI",

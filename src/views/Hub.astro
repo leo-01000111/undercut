@@ -4,6 +4,8 @@ import Base from "../layouts/Base.astro";
 import Driver from "../components/Driver.astro";
 import RacesTable from "../components/RacesTable.astro";
 import Standings from "../components/Standings.astro";
+import CircuitMap from "../components/CircuitMap.astro";
+import Frac from "../components/Frac.astro";
 import { copy, href, type Lang } from "../lib/i18n";
 import { live, seasons, seasonDoc, raceDoc, raceUrlPath, driverShort, gp } from "../lib/data";
 import { pct, num, dateTime, gridCell } from "../lib/fmt";
@@ -21,6 +23,8 @@ const last = live.last;
 const lastDoc = last ? raceDoc(year, last.round) : null;
 const byDriver: Record<string, any> = Object.fromEntries((lastDoc?.drivers ?? []).map((d: any) => [d.driver, d]));
 const betUrl = "https://bet.leongorecki.eu/";
+// Podium drivers per race, one decimal at most (2.0 shows as 2).
+const podAvg = num(lang, Math.round((sm.podium_overlap_avg ?? 0) * 10) / 10, Number.isInteger(Math.round((sm.podium_overlap_avg ?? 0) * 10) / 10) ? 0 : 1);
 ---
 <Base lang={lang} path="/">
   <div class="page-head">
@@ -66,10 +70,10 @@ const betUrl = "https://bet.leongorecki.eu/";
     <section class="section" aria-labelledby="last-h">
       <div class="aside">
         <h2 id="last-h">{c.lastRace}</h2>
-        <p>{gp(lang, last.name)}, {last.location}.</p>
+        <CircuitMap circuit={lastDoc.circuit_key} label={c.circuitOf(gp(lang, last.name))} />
       </div>
       <div class="body">
-        <p class="lede">{c.verdict(!!last.winner_hit, last.podium_overlap ?? 0)}</p>
+        <p class="race-name"><a href={href(lang, raceUrlPath(year, last.round))}>{gp(lang, last.name)}</a></p>
         <div class="podiums">
           <div>
             <h3>{c.predPodium}</h3>
@@ -93,8 +97,12 @@ const betUrl = "https://bet.leongorecki.eu/";
     <section class="section" aria-labelledby="season-h">
       <div class="aside">
         <h2 id="season-h">{c.seasonSoFar(year)}</h2>
-        <p>{c.seasonSentence(sm.winners, sm.races, sm.grid_winners, num(lang, sm.podium_overlap_avg, 2), num(lang, sm.grid_podium_overlap_avg, 2))}</p>
-        <a class="link" href={href(lang, `/${year}/`)}>{c.navSeason(year)}</a>
+        <div class="actions"><a class="btn" href={href(lang, `/${year}/`)}>{c.seeSeason}</a></div>
+        <div class="stats">
+          <Frac n={sm.winners} d={sm.races} label={c.statWinners} />
+          <Frac n={podAvg} d={3} label={c.statPodium} />
+          <Frac n={sm.podium_exact ?? 0} label={c.statSweeps(sm.podium_exact ?? 0)} />
+        </div>
       </div>
       <div class="body">
         <RacesTable lang={lang} year={year} rounds={season.rounds ?? []} />

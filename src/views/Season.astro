@@ -21,7 +21,7 @@ const t = s.title;
   description={sm.races ? c.seasonSentence(sm.winners, sm.races, sm.grid_winners, num(lang, sm.podium_overlap_avg, 2), num(lang, sm.grid_podium_overlap_avg, 2)) : undefined}>
   <div class="page-head">
     <h1>{c.seasonTitle(year)}</h1>
-    <p class="lede">{c.seasonStatus(s.status, sm.races ?? 0, s.rounds_total ?? sm.races ?? 0)}</p>
+    {s.status !== "complete" && <p class="lede">{c.seasonStatus(s.status, sm.races ?? 0, s.rounds_total ?? sm.races ?? 0)}</p>}
   </div>
 
   {sm.races > 0 && (
@@ -72,7 +72,6 @@ const t = s.title;
   <section class="section" aria-labelledby="races-h">
     <div class="aside">
       <h2 id="races-h">{c.everyRace}</h2>
-      {(s.models ?? []).map((m: any) => <p>{c.modelLine(m.family, ranges(m.rounds ?? []))}</p>)}
     </div>
     <div class="body"><RacesTable lang={lang} year={year} rounds={s.rounds ?? []} /></div>
   </section>

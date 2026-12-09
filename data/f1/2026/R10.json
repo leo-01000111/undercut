@@ -54,7 +54,8 @@
    "p_top6": 0.9033,
    "p_top10": 0.9043,
    "p_finish": 0.9011,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "LEC",
@@ -197,7 +198,8 @@
    "p_top6": 0.0128,
    "p_top10": 0.1374,
    "p_finish": 0.793,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "ALO",
@@ -249,7 +251,8 @@
    "p_top6": 0.0073,
    "p_top10": 0.0874,
    "p_finish": 0.764,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "ALB",

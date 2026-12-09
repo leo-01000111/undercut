@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import Driver from "../components/Driver.astro";
 import { copy, href, type Lang } from "../lib/i18n";
 import { raceDoc, seasonRounds, raceUrlPath, driverShort, gp } from "../lib/data";
-import { pct, num, date, dateTime, gridCell, sourceName } from "../lib/fmt";
+import { pct, num, date, dateTime, gridCell, sourceName, teamColor } from "../lib/fmt";
 
 interface Props { lang: Lang; year: number; round: number }
 const { lang, year, round } = Astro.props;
@@ -28,10 +28,20 @@ const entries = (why: Record<string, number>) =>
   Object.entries(why ?? {}).filter(([, v]) => Math.abs(v) >= 0.05).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 5);
 const whyMax = Math.max(0.0001, ...whyTop.flatMap((d) => entries(d.why).map(([, v]) => Math.abs(v))));
 const market: any[] = r.market ?? [];
+// Finish order for the matching column: classified finishers by position, retirements at the bottom.
+const finishers = done ? drivers.filter((d) => d.finish && !d.dnf).sort((x, y) => x.finish - y.finish) : [];
+const outs = done ? drivers.filter((d) => !d.finish || d.dnf) : [];
+const finishOrder = [...finishers, ...outs];
+const n = drivers.length;
+const links = finishers.map((d, j) => {
+  const k = drivers.indexOf(d);
+  const strong = k < 3 || j < 3;
+  return { from: k + 0.5, to: j + 0.5, color: teamColor(d.team), strong };
+});
 const w = r.weather;
 const description = done
-  ? `${meta} ${c.verdict(!!a.winner_hit, a.podium_overlap ?? 0)}`
-  : lead ? `${meta} ${c.lead(driverShort(lead.driver), pct(lang, lead.p_win))}` : meta;
+  ? `${meta}. ${c.verdict(!!a.winner_hit, a.podium_overlap ?? 0)}`
+  : lead ? `${meta}. ${c.lead(driverShort(lead.driver), pct(lang, lead.p_win))}` : meta;
 ---
 <Base lang={lang} path={raceUrlPath(year, round)} title={`${gp(lang, r.name)} ${year}`} description={description} nav="season">
   <div class="page-head">
@@ -64,16 +74,34 @@ const description = done
       <div class="scroll">
         <table>
           <thead><tr>
-            <th class="r">#</th><th>{c.driver}</th><th class="r">{c.grid}</th><th class="r">{c.win}</th><th class="r">{c.podium}</th><th class="r hide-sm">{c.top10}</th>
-            {done && <th class="r">{c.finished}</th>}
+            <th class="r">#</th><th>{c.driver}</th><th class="r hide-sm">{c.grid}</th><th class="r">{c.win}</th><th class="r">{c.podium}</th><th class="r hide-sm">{c.top10}</th>
+            {done && <><th class="link-col" aria-hidden="true"></th><th>{c.finished}</th></>}
           </tr></thead>
           <tbody>
             {drivers.map((d, k) => (
               <tr class={k < 3 ? "lead" : undefined}>
                 <td class="r num">{k + 1}</td><td><Driver code={d.driver} team={d.team} /></td>
-                <td class="r num">{gridCell(lang, d.grid)}</td><td class="r num">{pct(lang, d.p_win)}</td><td class="r num">{pct(lang, d.p_podium)}</td>
+                <td class="r num hide-sm">{gridCell(lang, d.grid)}</td><td class="r num">{pct(lang, d.p_win)}</td><td class="r num">{pct(lang, d.p_podium)}</td>
                 <td class="r num hide-sm">{pct(lang, d.p_top10)}</td>
-                {done && <td class={`r num ${d.finish && d.finish <= 3 ? (predPodium.includes(d.driver) ? "came-true" : "") : "muted"}`}>{d.finish ? "P" + d.finish : "DNF"}</td>}
+                {done && k === 0 && (
+                  <td class="link-col" rowspan={n} aria-hidden="true">
+                    <svg viewBox={`0 0 100 ${n}`} preserveAspectRatio="none">
+                      {links.map((l) => (
+                        <path d={`M0 ${l.from}C50 ${l.from} 50 ${l.to} 100 ${l.to}`} stroke={l.color} class={l.strong ? "strong" : undefined} />
+                      ))}
+                    </svg>
+                  </td>
+                )}
+                {done && (() => {
+                  const f = finishOrder[k];
+                  const out = !f.finish || f.dnf;
+                  return (
+                    <td class={out ? "fin out" : "fin"}>
+                      <span class="sr-only">{out ? "DNF" : "P" + f.finish}: </span>
+                      <span class="dot" style={`background:${teamColor(f.team)}`}></span><span class={`code${!out && k < 3 && predPodium.includes(f.driver) ? " came-true" : ""}`}>{f.driver}</span>{out && <span class="dnf">DNF</span>}
+                    </td>
+                  );
+                })()}
               </tr>
             ))}
           </tbody>

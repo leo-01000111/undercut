@@ -159,7 +159,8 @@
    "p_top6": 0.0707,
    "p_top10": 0.5886,
    "p_finish": 0.877,
-   "finish": 18
+   "finish": 18,
+   "dnf": true
   },
   {
    "driver": "COL",
@@ -224,7 +225,8 @@
    "p_top6": 0.0133,
    "p_top10": 0.1541,
    "p_finish": 0.8401,
-   "finish": 19
+   "finish": 19,
+   "dnf": true
   },
   {
    "driver": "HIR",
@@ -263,7 +265,8 @@
    "p_top6": 0.0082,
    "p_top10": 0.1012,
    "p_finish": 0.7795,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "ALB",
@@ -289,7 +292,8 @@
    "p_top6": 0.0054,
    "p_top10": 0.0772,
    "p_finish": 0.7693,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "STR",
@@ -302,7 +306,8 @@
    "p_top6": 0.0059,
    "p_top10": 0.0861,
    "p_finish": 0.8025,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "PER",

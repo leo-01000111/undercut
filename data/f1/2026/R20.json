@@ -302,7 +302,8 @@
    "p_top6": 0.0118,
    "p_top10": 0.0744,
    "p_finish": 0.7818,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "SAI",
@@ -328,7 +329,8 @@
    "p_top6": 0.0095,
    "p_top10": 0.0653,
    "p_finish": 0.7825,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   }
  ],
  "accuracy": {

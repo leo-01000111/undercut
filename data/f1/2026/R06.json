@@ -41,7 +41,8 @@
    "p_top6": 0.864,
    "p_top10": 0.864,
    "p_finish": 0.8649,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "HAM",
@@ -67,7 +68,8 @@
    "p_top6": 0.8649,
    "p_top10": 0.8674,
    "p_finish": 0.868,
-   "finish": 17
+   "finish": 17,
+   "dnf": true
   },
   {
    "driver": "RUS",
@@ -119,7 +121,8 @@
    "p_top6": 0.4448,
    "p_top10": 0.8117,
    "p_finish": 0.8144,
-   "finish": 19
+   "finish": 19,
+   "dnf": true
   },
   {
    "driver": "GAS",
@@ -145,7 +148,8 @@
    "p_top6": 0.0255,
    "p_top10": 0.2225,
    "p_finish": 0.7737,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "LAW",
@@ -184,7 +188,8 @@
    "p_top6": 0.0411,
    "p_top10": 0.3408,
    "p_finish": 0.8019,
-   "finish": 16
+   "finish": 16,
+   "dnf": true
   },
   {
    "driver": "ALB",
@@ -236,7 +241,8 @@
    "p_top6": 0.0163,
    "p_top10": 0.1401,
    "p_finish": 0.7647,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "COL",
@@ -301,7 +307,8 @@
    "p_top6": 0.0129,
    "p_top10": 0.1273,
    "p_finish": 0.6996,
-   "finish": 18
+   "finish": 18,
+   "dnf": true
   }
  ],
  "accuracy": {

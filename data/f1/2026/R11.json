@@ -67,7 +67,8 @@
    "p_top6": 0.8477,
    "p_top10": 0.8752,
    "p_finish": 0.8751,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "VER",
@@ -249,7 +250,8 @@
    "p_top6": 0.0052,
    "p_top10": 0.1211,
    "p_finish": 0.7843,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "COL",
@@ -275,7 +277,8 @@
    "p_top6": 0.009,
    "p_top10": 0.1769,
    "p_finish": 0.7663,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "SAI",

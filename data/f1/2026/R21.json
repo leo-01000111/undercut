@@ -224,6 +224,7 @@
    "p_top10": 0.7478,
    "p_finish": 0.8564,
    "finish": 20,
+   "dnf": true,
    "why": {
     "qualifying": 0.98,
     "car": -0.081,
@@ -392,6 +393,7 @@
    "p_top10": 0.0997,
    "p_finish": 0.703,
    "finish": 21,
+   "dnf": true,
    "why": {
     "qualifying": -1.199,
     "car": -0.337,
@@ -440,6 +442,7 @@
    "p_top10": 0.0833,
    "p_finish": 0.6802,
    "finish": 19,
+   "dnf": true,
    "why": {
     "qualifying": -1.165,
     "car": -0.345,
@@ -488,6 +491,7 @@
    "p_top10": 0.1186,
    "p_finish": 0.8128,
    "finish": 22,
+   "dnf": true,
    "why": {
     "qualifying": -1.209,
     "car": -0.32,

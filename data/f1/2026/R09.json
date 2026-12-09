@@ -93,7 +93,8 @@
    "p_top6": 0.7192,
    "p_top10": 0.8761,
    "p_finish": 0.875,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "PIA",
@@ -197,7 +198,8 @@
    "p_top6": 0.0117,
    "p_top10": 0.1959,
    "p_finish": 0.8584,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "SAI",
@@ -223,7 +225,8 @@
    "p_top6": 0.0045,
    "p_top10": 0.1017,
    "p_finish": 0.8352,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "ALO",

@@ -210,7 +210,8 @@
    "p_top6": 0.0078,
    "p_top10": 0.1502,
    "p_finish": 0.8478,
-   "finish": 22
+   "finish": 22,
+   "dnf": true
   },
   {
    "driver": "BOT",
@@ -223,7 +224,8 @@
    "p_top6": 0.0065,
    "p_top10": 0.1179,
    "p_finish": 0.7736,
-   "finish": 20
+   "finish": 20,
+   "dnf": true
   },
   {
    "driver": "COL",
@@ -236,7 +238,8 @@
    "p_top6": 0.0085,
    "p_top10": 0.1362,
    "p_finish": 0.8076,
-   "finish": 21
+   "finish": 21,
+   "dnf": true
   },
   {
    "driver": "GAS",

@@ -1,0 +1,14 @@
+---
+// Circuit outline from data/circuits.json (bacinger/f1-circuits, MIT). Nothing when the circuit is unknown.
+import circuits from "../../data/circuits.json";
+interface Props { circuit: string; label: string }
+const { circuit, label } = Astro.props;
+const c = (circuits as Record<string, any>)[circuit];
+const pad = 4;
+---
+{c && (
+  <svg class="circuit" viewBox={`${-pad} ${-pad} ${c.w + pad * 2} ${c.h + pad * 2}`} role="img" aria-label={label}>
+    <path d={c.d} />
+    <circle cx={c.start[0]} cy={c.start[1]} r="2.6" />
+  </svg>
+)}

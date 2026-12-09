@@ -1,0 +1,9 @@
+---
+// A stat as a big fraction: numerator, slanted red bar (the logo's angle), denominator.
+interface Props { n: string | number; d?: string | number; label: string; sr?: string }
+const { n, d, label, sr } = Astro.props;
+---
+<div class="stat">
+  <p class="frac" aria-hidden="true"><span class="n">{n}</span>{d != null && <><span class="s"></span><span class="d">{d}</span></>}</p>
+  <p class="lbl"><span class="sr-only">{sr ?? (d != null ? `${n} / ${d}` : n)} </span>{label}</p>
+</div>

@@ -272,6 +272,7 @@
    "p_top10": 0.5934,
    "p_finish": 0.8713,
    "finish": 22,
+   "dnf": true,
    "why": {
     "qualifying": 0.131,
     "car": -0.107,
@@ -344,6 +345,7 @@
    "p_top10": 0.0929,
    "p_finish": 0.7258,
    "finish": 20,
+   "dnf": true,
    "why": {
     "qualifying": -1.213,
     "car": -0.311,
@@ -488,6 +490,7 @@
    "p_top10": 0.0904,
    "p_finish": 0.7576,
    "finish": 21,
+   "dnf": true,
    "why": {
     "qualifying": -1.251,
     "car": -0.313,
